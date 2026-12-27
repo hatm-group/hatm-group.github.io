@@ -54,6 +54,8 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  verT: 'Подтверди, что это твоя почта', verS: 'Чтобы управлять группами с почты {0}, войди через Google или подтверди почту по ссылке из письма.',
+  verSend: 'Отправить письмо для подтверждения', verDone: 'Я подтвердила — обновить', verSent: 'Письмо отправлено — открой его и нажми на ссылку', verNo: 'Почта ещё не подтверждена',
   ahead: 'Читаю наперёд', aheadNote: 'Прочитала будущий джуз заранее — отметь его здесь, он засчитается в свой хатм.',
   mark: 'Отметить', marked: 'Прочитано', prevMiss: 'Джуз {0} прошлого хатма №{1} не отмечен', markLate: 'Отметить, что прочитала',
   joinMore: 'Я читаю ещё в одной группе', joinMoreS: 'Добавить ещё одну хатм-группу', myGroupsT: 'Мои группы',
@@ -105,6 +107,8 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  verT: 'Бул сенин почтаң экенин ырaста', verS: '{0} почтасы менен топторду башкаруу үчүн Google аркылуу кир же каттагы шилтеме аркылуу почтаңды ырaста.',
+  verSend: 'Ырастоо катын жөнөтүү', verDone: 'Ырастадым — жаңылоо', verSent: 'Кат жөнөтүлдү — аны ачып, шилтемени бас', verNo: 'Почта азырынча ырасталган жок',
   ahead: 'Алдын ала окуйм', aheadNote: 'Келерки параны эрте окуп койсоң — бул жерден белгиле, ал өз хатмына эсептелет.',
   mark: 'Белгилөө', marked: 'Окулду', prevMiss: 'Мурунку №{1} хатмдагы {0}-пара белгиленген эмес', markLate: 'Окуганымды белгилөө',
   joinMore: 'Мен дагы бир топто окуйм', joinMoreS: 'Дагы бир хатм-топ кошуу', myGroupsT: 'Менин топторум',
@@ -209,6 +213,8 @@ async function firebaseBE(conf) {
     login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
     async register(n, e, p) { const c = await A.createUserWithEmailAndPassword(auth, e, p); await A.updateProfile(c.user, { displayName: n }); await auth.currentUser.reload(); S.user = U(auth.currentUser); },
     reset: e => A.sendPasswordResetEmail(auth, e),
+    verify: () => A.sendEmailVerification(auth.currentUser),
+    async reload() { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); S.user = U(auth.currentUser); },
     logout: () => A.signOut(auth),
     watchGroups: (cb, err) => F.onSnapshot(F.collection(db, 'groups'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), err),
     createGroup: d => F.addDoc(F.collection(db, 'groups'), d).then(r => r.id),
@@ -230,6 +236,7 @@ async function firebaseBE(conf) {
 /* ---------- состояние ---------- */
 const S = { langSet: LANG_SET, be: null, user: null, ready: false, groups: null, gid: LS.get('gid', null), marks: new Map(), exc: new Map(), reqs: [], key: undefined,
   tab: 'home', viewH: null, onlyLeft: false, year: new Date().getFullYear(), me: {}, auth: 'login', join: {}, err: '' };
+const isDevMail = () => !!S.user && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isDev = () => !!S.user && (S.be?.mode === 'demo' || S.user.verified) && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isAdm = g => !!g && !!S.user && (isDev() || g.admins.includes(S.user.uid));
 const myPos = g => { if (!g || !S.user) return null; const i = g.members.findIndex(m => m.uid === S.user.uid); return i < 0 ? null : i + 1; };
@@ -354,6 +361,7 @@ function vJoin() {
   }
   let body = more ? `<button class="back" data-act="jcancel">${esc(t('back'))}</button>` : '';
   if (S.declined) body += `<div class="card excbox">${esc(t('declined', S.declined))}</div>`;
+  if (isDevMail() && !isDev()) body += `<div class="card"><h3 style="color:var(--ink);font-size:17px">${esc(t('verT'))}</h3><p class="muted small">${esc(t('verS', S.user.email))}</p><button class="btn" data-act="google">${esc(t('google'))}</button><button class="btn ghost" data-act="sendver">${esc(t('verSend'))}</button><button class="btn line" data-act="reloaduser">${esc(t('verDone'))}</button></div>`;
   if (!S.groups.length) body += `<div class="card empty">${esc(t('noGroups'))}</div>` + (isDev() ? `<button class="btn" data-act="newg">＋ ${esc(t('newGroup'))}</button>` : '');
   else if (!gs.length) body += `<div class="card empty">${esc(t('allIn'))}</div>`;
   else if (!J.gid) {
@@ -501,6 +509,8 @@ const A = {
   async logout() { sclose(); await S.be.logout(); },
   tab(el) { S.tab = el.dataset.t; S.viewH = null; render(); window.scrollTo(0, 0); },
   // присоединение
+  async sendver() { try { await S.be.verify(); toast(t('verSent')); } catch (e) { fail(e); } },
+  async reloaduser() { try { await S.be.reload(); if (!S.user.verified) toast(t('verNo')); onGroups(); } catch (e) { fail(e); } },
   jg(el) { S.join = { gid: el.dataset.g }; S.declined = null; render(); window.scrollTo(0, 0); },
   jnew() { S.join.newForm = true; render(); },
   jback() { const J = S.join; if (J.newForm) J.newForm = false; else S.join = {}; render(); },
