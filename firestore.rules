@@ -1,0 +1,55 @@
+rules_version = '2';
+// Хатм — правила доступа к базе.
+// Почты разработчиков — в devEmails() ниже (та же почта должна быть в public/config.js → devEmails).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function devEmails() { return ['aigerimmbakasova@gmail.com']; }
+    function isDev() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in devEmails();
+    }
+    function grp(g) { return get(/databases/$(database)/documents/groups/$(g)).data; }
+    function isAdmin(g) { return isDev() || (signedIn() && request.auth.uid in grp(g).get('admins', [])); }
+    function isMember(g) { return signedIn() && request.auth.uid in grp(g).get('memberUids', []); }
+    function ownsSlot(g, p) {
+      return p is int && p >= 1 && p <= grp(g).members.size()
+        && grp(g).members[p - 1].get('uid', '') == request.auth.uid;
+    }
+
+    // Личные данные (отметка о поданной заявке) — только сам пользователь
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /groups/{g} {
+      // список групп виден вошедшим — чтобы можно было выбрать группу и подать заявку
+      allow read: if signedIn();
+      allow create, delete: if isDev();
+      allow update: if isAdmin(g);
+
+      // галочки: читают участницы и админы; ставит участница только за себя, админ — за любую
+      match /marks/{m} {
+        allow read: if isMember(g) || isAdmin(g);
+        allow create, update: if isAdmin(g) || (isMember(g) && ownsSlot(g, request.resource.data.p));
+        allow delete: if isAdmin(g) || (isMember(g) && ownsSlot(g, resource.data.p));
+      }
+
+      // «не могу читать» (причина видна только админам и самой участнице)
+      match /excuses/{x} {
+        allow read: if isAdmin(g) || (signedIn() && resource.data.u == request.auth.uid);
+        allow create, update: if isAdmin(g) || (isMember(g) && request.resource.data.u == request.auth.uid && ownsSlot(g, request.resource.data.p));
+        allow delete: if isAdmin(g) || (signedIn() && resource.data.u == request.auth.uid);
+      }
+
+      // заявки на вступление: каждый пишет только свою, админ видит и удаляет все
+      match /requests/{uid} {
+        allow read: if isAdmin(g) || (signedIn() && request.auth.uid == uid);
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+        allow delete: if isAdmin(g) || (signedIn() && request.auth.uid == uid);
+      }
+    }
+  }
+}

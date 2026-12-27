@@ -1,0 +1,617 @@
+'use strict';
+/* Хатм — приложение для хатм-групп */
+const CFG = window.HATM || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('hx_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('hx_' + k, JSON.stringify(v)); } catch { } }
+};
+const DAY = 864e5, pad2 = n => String(n).padStart(2, '0');
+
+/* ---------- тексты ---------- */
+const I = {
+ru: {
+  app: 'Хатм', tagline: 'Наш общий хатм Корана', lang: 'Язык',
+  how1: 'Каждая читает один джуз за период: 1–10, 11–20 и с 21-го до конца месяца.',
+  how2: 'Прочитала — нажми одну кнопку. Писать в чат и вести таблицу больше не нужно.',
+  how3: 'Каждый период джузы сдвигаются на один. Когда прочитаны все 30 — хатм и дуа.',
+  google: 'Войти через Google', email: 'Email', pass: 'Пароль (от 6 символов)', name: 'Имя и фамилия',
+  login: 'Войти', register: 'Зарегистрироваться', toReg: 'Нет аккаунта? Регистрация', toLogin: 'Уже есть аккаунт? Войти',
+  forgot: 'Забыли пароль?', resetSent: 'Письмо для сброса пароля отправлено', or: 'или',
+  demoNote: 'Демо-режим: данные хранятся только на этом устройстве. Посмотри приложение глазами:',
+  dMember: 'Участницы', dAdmin: 'Админа', dNew: 'Новенькой',
+  q: 'Ты уже в группе или хочешь присоединиться?', inGroup: 'Я уже в группе', inGroupS: 'Найду своё имя в списке',
+  join: 'Хочу присоединиться', joinS: 'Отправлю заявку админу', back: '‹ Назад',
+  pickGroup: 'Выбери группу', pickName: 'Найди своё имя', itsMe: 'Это я', taken: 'уже вошла', notInList: 'Меня нет в списке',
+  yourName: 'Твоё имя и фамилия', send: 'Отправить заявку', joinNote: 'Админ группы получит заявку и добавит тебя в список.',
+  pendingT: 'Заявка отправлена', pending: 'Ждём, когда админ группы «{0}» подтвердит. Можно закрыть приложение — после подтверждения здесь откроется твоя группа.',
+  cancelReq: 'Отменить заявку', declined: 'Заявку в «{0}» не приняли. Можно выбрать группу ещё раз или написать админу.', noGroups: 'Групп пока нет.',
+  hatmN: 'Хатм №{0}', daysLeft: 'Осталось дней: {0}', lastDay: 'Сегодня последний день', yourJuz: 'Твой джуз в этом хатме',
+  juz: '{0} джуз', juzW: 'джуз',
+  read: 'Я прочитала', doneMsg: 'Машаллах! Джуз отмечен', undo: 'Отменить отметку', cant: 'Не могу читать в этот раз',
+  cantT: 'Не могу читать', cantNote: 'Это видят только админы — они найдут, кто прочитает за тебя.',
+  rHaid: 'Хайз', rIll: 'Болезнь', rOther: 'Другая причина', cantSet: 'Ты отметила: «{0}». Админы найдут замену.', removeExc: 'Убрать — я всё-таки прочитаю',
+  notInGroup: 'Тебя нет в списке этой группы.',
+  groupProg: 'Прочитано в группе', left: 'Осталось прочитать: {0}', allDone: 'Все 30 джузов прочитаны — хатм завершён!',
+  next: 'Следующий джуз', from: 'с {0}', waGroup: 'Чат группы в WhatsApp', note: 'Объявление',
+  tHome: 'Главная', tGroup: 'Группа', tStats: 'Итоги', tAdmin: 'Управление',
+  all: 'Все', notYet: 'Не прочитали', you: 'ты', needSub: 'нужна замена', tapHint: 'Нажми на имя, чтобы поставить или снять отметку.',
+  current: 'текущий', nobodyLeft: 'Все прочитали!',
+  myRes: 'Мои итоги за {0}', juzRead: 'джузов прочитано', hatmsWith: 'хатмов со мной', grpRes: 'Группа за {0}',
+  hatmsDone: 'хатмов завершено', totalJuz: 'джузов прочитано', byHatm: 'По хатмам', noData: 'За этот год данных нет.',
+  reqs: 'Заявки', approve: 'Принять', decline: 'Отклонить', saysIs: 'говорит, что она — №{0}', newbie: 'новенькая',
+  pickSlot: 'На какое место поставить {0}?', free: 'свободно', replaces: 'вместо: {0}', approved: 'Принята',
+  copyT: 'Список для WhatsApp', copyCur: 'Текущий хатм (с отметками)', copyNext: 'Следующий хатм', copy: 'Скопировать', sendWa: 'Отправить в WhatsApp', copied: 'Скопировано',
+  listHead: '{0}\nХатм №{1} · {2} — {3}', listFoot: 'Прочитала — отметь в приложении 🤍',
+  members: 'Участницы', inApp: 'в приложении', notInApp: 'ещё не вошла', admin: 'админ',
+  save: 'Сохранить', cancel: 'Отмена', unlink: 'Отвязать аккаунт', clear: 'Освободить место', makeAdm: 'Сделать админом', unAdm: 'Убрать из админов',
+  settings: 'Настройки группы', gName: 'Название группы', gWa: 'Ссылка на чат WhatsApp', gNote: 'Объявление (видят все участницы на главной)',
+  gH: 'Номер текущего хатма', gHnote: 'Поменяй, только если номер сбился.', saved: 'Сохранено',
+  allGroups: 'Все группы', newGroup: 'Новая группа', create: 'Создать', del: 'Удалить группу', delQ: 'Удалить группу «{0}» со всеми отметками? Это нельзя отменить.',
+  open: 'Открыть', acc: 'Аккаунт', myGroups: 'Группа', logout: 'Выйти',
+  contact: 'Пожелания, идеи или ошибки в приложении? Пожалуйста, свяжитесь по номеру или на email.',
+  err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
+  errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
+  loading: 'Загрузка…'
+},
+ky: {
+  app: 'Хатм', tagline: 'Биздин жалпы Куран хатмыбыз', lang: 'Тил',
+  how1: 'Ар бирибиз бир мезгилде бир пара окуйбуз: 1–10, 11–20 жана 21-күндөн ай аягына чейин.',
+  how2: 'Окуп бүттүң — бир баскычты бас. Чатка жазып, таблица жүргүзүүнүн кереги жок.',
+  how3: 'Ар мезгилде пара бирге жылат. 30 пара окулганда — хатм жана дуба.',
+  google: 'Google аркылуу кирүү', email: 'Email', pass: 'Сырсөз (6 белгиден кем эмес)', name: 'Аты-жөнү',
+  login: 'Кирүү', register: 'Катталуу', toReg: 'Аккаунтуң жокпу? Катталуу', toLogin: 'Аккаунтуң барбы? Кирүү',
+  forgot: 'Сырсөздү унуттуңбу?', resetSent: 'Сырсөздү калыбына келтирүү каты жөнөтүлдү', or: 'же',
+  demoNote: 'Демо-режим: маалымат ушул түзмөктө гана сакталат. Тиркемени ким катары көрөсүң:',
+  dMember: 'Катышуучу', dAdmin: 'Админ', dNew: 'Жаңы келген',
+  q: 'Сен топтосуңбу же кошулгуң келеби?', inGroup: 'Мен топтомун', inGroupS: 'Тизмеден атымды табам',
+  join: 'Кошулгум келет', joinS: 'Админге өтүнүч жөнөтөм', back: '‹ Артка',
+  pickGroup: 'Топту танда', pickName: 'Атыңды тап', itsMe: 'Бул мен', taken: 'кирген', notInList: 'Мен тизмеде жокмун',
+  yourName: 'Аты-жөнүң', send: 'Өтүнүч жөнөтүү', joinNote: 'Топтун админи өтүнүчүңдү алып, сени тизмеге кошот.',
+  pendingT: 'Өтүнүч жөнөтүлдү', pending: '«{0}» тобунун админи ырастаганын күтөбүз. Тиркемени жаба берсең болот — ырасталгандан кийин бул жерде тобуң ачылат.',
+  cancelReq: 'Өтүнүчтү жокко чыгаруу', declined: '«{0}» тобуна өтүнүч кабыл алынган жок. Кайра танда же админге жаз.', noGroups: 'Азырынча топ жок.',
+  hatmN: '№{0} хатм', daysLeft: 'Калган күн: {0}', lastDay: 'Бүгүн акыркы күн', yourJuz: 'Бул хатмдагы параң',
+  juz: '{0}-пара', juzW: 'пара',
+  read: 'Окуп бүттүм', doneMsg: 'Машаллах! Пара белгиленди', undo: 'Белгини алып салуу', cant: 'Бул жолу окуй албайм',
+  cantT: 'Окуй албайм', cantNote: 'Муну админдер гана көрөт — сенин ордуңа окуй турган кишини табышат.',
+  rHaid: 'Хайыз', rIll: 'Ооруп жатам', rOther: 'Башка себеп', cantSet: 'Сен белгиледиң: «{0}». Админдер алмаштыруучу табышат.', removeExc: 'Алып салуу — баары бир окуйм',
+  notInGroup: 'Сен бул топтун тизмесинде жоксуң.',
+  groupProg: 'Топто окулду', left: 'Окула элек: {0}', allDone: '30 пара тең окулду — хатм бүттү!',
+  next: 'Кийинки параң', from: '{0} баштап', waGroup: 'Топтун WhatsApp чаты', note: 'Кулактандыруу',
+  tHome: 'Башкы', tGroup: 'Топ', tStats: 'Жыйынтык', tAdmin: 'Башкаруу',
+  all: 'Баары', notYet: 'Окуй электер', you: 'сен', needSub: 'алмаштыруу керек', tapHint: 'Белги коюу же алуу үчүн атты бас.',
+  current: 'учурдагы', nobodyLeft: 'Баары окуп бүттү!',
+  myRes: '{0}-жылдагы жыйынтыгым', juzRead: 'пара окулду', hatmsWith: 'хатмга катыштым', grpRes: 'Топ: {0}-жыл',
+  hatmsDone: 'хатм бүттү', totalJuz: 'пара окулду', byHatm: 'Хатмдар боюнча', noData: 'Бул жылга маалымат жок.',
+  reqs: 'Өтүнүчтөр', approve: 'Кабыл алуу', decline: 'Четке кагуу', saysIs: '«мен №{0}» дейт', newbie: 'жаңы',
+  pickSlot: '{0} кайсы орунга коюлат?', free: 'бош', replaces: 'ордуна: {0}', approved: 'Кабыл алынды',
+  copyT: 'WhatsApp үчүн тизме', copyCur: 'Учурдагы хатм (белгилер менен)', copyNext: 'Кийинки хатм', copy: 'Көчүрүү', sendWa: 'WhatsAppка жөнөтүү', copied: 'Көчүрүлдү',
+  listHead: '{0}\n№{1} хатм · {2} — {3}', listFoot: 'Окуп бүтсөң — тиркемеде белгиле 🤍',
+  members: 'Катышуучулар', inApp: 'тиркемеде', notInApp: 'кире элек', admin: 'админ',
+  save: 'Сактоо', cancel: 'Жокко чыгаруу', unlink: 'Аккаунтту ажыратуу', clear: 'Орунду бошотуу', makeAdm: 'Админ кылуу', unAdm: 'Админдиктен алуу',
+  settings: 'Топтун жөндөөлөрү', gName: 'Топтун аты', gWa: 'WhatsApp чатынын шилтемеси', gNote: 'Кулактандыруу (баары башкы бетте көрөт)',
+  gH: 'Учурдагы хатмдын номери', gHnote: 'Номер чаташып калса гана өзгөрт.', saved: 'Сакталды',
+  allGroups: 'Бардык топтор', newGroup: 'Жаңы топ', create: 'Түзүү', del: 'Топту өчүрүү', delQ: '«{0}» тобун бардык белгилери менен өчүрөсүңбү? Кайтаруу мүмкүн эмес.',
+  open: 'Ачуу', acc: 'Аккаунт', myGroups: 'Топ', logout: 'Чыгуу',
+  contact: 'Тиркеме боюнча каалоо, идея же ката барбы? Номерге же email аркылуу байланышыңыз.',
+  err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
+  errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
+  loading: 'Жүктөлүүдө…'
+},
+tr: {
+  app: 'Hatim', tagline: 'Ortak Kur\'an hatmimiz', lang: 'Dil',
+  how1: 'Her birimiz bir dönemde bir cüz okuruz: 1–10, 11–20 ve 21\'inden ay sonuna kadar.',
+  how2: 'Okudun mu — tek bir düğmeye bas. Gruba yazmaya ve tablo tutmaya gerek yok.',
+  how3: 'Her dönem cüzler bir kayar. 30 cüz okununca — hatim ve dua.',
+  google: 'Google ile giriş', email: 'E-posta', pass: 'Şifre (en az 6 karakter)', name: 'Ad soyad',
+  login: 'Giriş yap', register: 'Kayıt ol', toReg: 'Hesabın yok mu? Kayıt ol', toLogin: 'Hesabın var mı? Giriş yap',
+  forgot: 'Şifreni mi unuttun?', resetSent: 'Şifre sıfırlama e-postası gönderildi', or: 'veya',
+  demoNote: 'Demo modu: veriler sadece bu cihazda saklanır. Uygulamaya şu gözle bak:',
+  dMember: 'Katılımcı', dAdmin: 'Yönetici', dNew: 'Yeni gelen',
+  q: 'Zaten bir gruptasın mı, yoksa katılmak mı istiyorsun?', inGroup: 'Zaten gruptayım', inGroupS: 'Listede adımı bulacağım',
+  join: 'Katılmak istiyorum', joinS: 'Yöneticiye istek göndereceğim', back: '‹ Geri',
+  pickGroup: 'Grubunu seç', pickName: 'Adını bul', itsMe: 'Bu benim', taken: 'giriş yaptı', notInList: 'Listede yokum',
+  yourName: 'Adın ve soyadın', send: 'İstek gönder', joinNote: 'Grup yöneticisi isteğini alıp seni listeye ekleyecek.',
+  pendingT: 'İstek gönderildi', pending: '«{0}» grubunun yöneticisinin onayını bekliyoruz. Uygulamayı kapatabilirsin — onaydan sonra grubun burada açılacak.',
+  cancelReq: 'İsteği iptal et', declined: '«{0}» grubuna isteğin kabul edilmedi. Tekrar seçebilir ya da yöneticiye yazabilirsin.', noGroups: 'Henüz grup yok.',
+  hatmN: '{0}. hatim', daysLeft: 'Kalan gün: {0}', lastDay: 'Bugün son gün', yourJuz: 'Bu hatimdeki cüzün',
+  juz: '{0}. cüz', juzW: 'cüz',
+  read: 'Okudum', doneMsg: 'Maşallah! Cüz işaretlendi', undo: 'İşareti kaldır', cant: 'Bu sefer okuyamıyorum',
+  cantT: 'Okuyamıyorum', cantNote: 'Bunu sadece yöneticiler görür — senin yerine okuyacak birini bulurlar.',
+  rHaid: 'Hayız', rIll: 'Hastalık', rOther: 'Başka sebep', cantSet: 'İşaretledin: «{0}». Yöneticiler yerine birini bulacak.', removeExc: 'Kaldır — yine de okuyacağım',
+  notInGroup: 'Bu grubun listesinde yoksun.',
+  groupProg: 'Grupta okunan', left: 'Kalan: {0}', allDone: '30 cüzün hepsi okundu — hatim tamamlandı!',
+  next: 'Sonraki cüzün', from: '{0} itibaren', waGroup: 'Grubun WhatsApp sohbeti', note: 'Duyuru',
+  tHome: 'Ana sayfa', tGroup: 'Grup', tStats: 'Sonuçlar', tAdmin: 'Yönetim',
+  all: 'Hepsi', notYet: 'Okumayanlar', you: 'sen', needSub: 'yerine biri lazım', tapHint: 'İşaret koymak veya kaldırmak için isme dokun.',
+  current: 'şu anki', nobodyLeft: 'Herkes okudu!',
+  myRes: '{0} sonuçlarım', juzRead: 'cüz okundu', hatmsWith: 'hatme katıldım', grpRes: 'Grup · {0}',
+  hatmsDone: 'hatim tamamlandı', totalJuz: 'cüz okundu', byHatm: 'Hatimlere göre', noData: 'Bu yıl için veri yok.',
+  reqs: 'İstekler', approve: 'Kabul et', decline: 'Reddet', saysIs: '«{0}. sıradaki benim» diyor', newbie: 'yeni',
+  pickSlot: '{0} hangi sıraya konsun?', free: 'boş', replaces: 'yerine: {0}', approved: 'Kabul edildi',
+  copyT: 'WhatsApp için liste', copyCur: 'Şu anki hatim (işaretlerle)', copyNext: 'Sonraki hatim', copy: 'Kopyala', sendWa: 'WhatsApp\'a gönder', copied: 'Kopyalandı',
+  listHead: '{0}\n{1}. hatim · {2} — {3}', listFoot: 'Okuyunca uygulamada işaretle 🤍',
+  members: 'Katılımcılar', inApp: 'uygulamada', notInApp: 'henüz girmedi', admin: 'yönetici',
+  save: 'Kaydet', cancel: 'İptal', unlink: 'Hesap bağlantısını kaldır', clear: 'Yeri boşalt', makeAdm: 'Yönetici yap', unAdm: 'Yöneticilikten çıkar',
+  settings: 'Grup ayarları', gName: 'Grup adı', gWa: 'WhatsApp sohbet bağlantısı', gNote: 'Duyuru (herkes ana sayfada görür)',
+  gH: 'Şu anki hatim numarası', gHnote: 'Sadece numara karıştıysa değiştir.', saved: 'Kaydedildi',
+  allGroups: 'Tüm gruplar', newGroup: 'Yeni grup', create: 'Oluştur', del: 'Grubu sil', delQ: '«{0}» grubu tüm işaretleriyle silinsin mi? Geri alınamaz.',
+  open: 'Aç', acc: 'Hesap', myGroups: 'Grup', logout: 'Çıkış',
+  contact: 'Uygulamayla ilgili istek, fikir ya da hata mı var? Lütfen telefon veya e-posta ile ulaşın.',
+  err: 'Bir şeyler ters gitti. Tekrar dene.', errLogin: 'E-posta veya şifre yanlış', errExists: 'Bu e-posta zaten kayıtlı',
+  errWeak: 'Şifre en az 6 karakter olmalı', errEmail: 'E-postayı kontrol et', errName: 'Adını yaz', errUrl: 'Bağlantı https:// ile başlamalı',
+  loading: 'Yükleniyor…'
+}};
+let L = LS.get('lang', null) || ((navigator.language || '').startsWith('tr') ? 'tr' : (navigator.language || '').startsWith('ky') ? 'ky' : 'ru');
+const t = (k, ...a) => { let s = I[L][k] ?? I.ru[k] ?? k; a.forEach((x, i) => { s = s.split('{' + i + '}').join(x); }); return s; };
+
+/* ---------- даты и ротация ---------- */
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const loc = () => ({ ru: 'ru-RU', ky: 'ky-KG', tr: 'tr-TR' })[L];
+const fmt = d => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', '');
+const perIdx = d => (d.getFullYear() * 12 + d.getMonth()) * 3 + (d.getDate() <= 10 ? 0 : d.getDate() <= 20 ? 1 : 2);
+const perStart = pi => { const m = Math.floor(pi / 3); return new Date(Math.floor(m / 12), m % 12, [1, 11, 21][pi % 3]); };
+const perEnd = pi => { const m = Math.floor(pi / 3), y = Math.floor(m / 12), mo = m % 12, s = pi % 3; return s < 2 ? new Date(y, mo, s ? 20 : 10) : new Date(y, mo + 1, 0); };
+const curH = g => g.baseH + perIdx(today()) - perIdx(parseD(g.baseDate));
+const startOf = (g, h) => perStart(perIdx(parseD(g.baseDate)) + h - g.baseH);
+const endOf = (g, h) => perEnd(perIdx(parseD(g.baseDate)) + h - g.baseH);
+const daysLeft = g => Math.round((endOf(g, curH(g)) - today()) / DAY) + 1;
+const juzOf = (p, h) => ((p + h - 2) % 30 + 30) % 30 + 1;
+const safeUrl = u => typeof u === 'string' && /^https:\/\/\S+$/.test(u.trim()) ? u.trim() : '';
+
+function normG(id, d) {
+  d = d || {};
+  const src = Array.isArray(d.members) ? d.members : [];
+  const members = Array.from({ length: 30 }, (_, i) => ({ name: typeof src[i]?.name === 'string' ? src[i].name : '', uid: typeof src[i]?.uid === 'string' ? src[i].uid : null }));
+  return { id, name: String(d.name || '—'), wa: String(d.wa || ''), note: String(d.note || ''), members,
+    memberUids: Array.isArray(d.memberUids) ? d.memberUids : [], admins: Array.isArray(d.admins) ? d.admins : [],
+    baseH: Number.isFinite(+d.baseH) ? Math.round(+d.baseH) : 1, baseDate: /^\d{4}-\d{2}-\d{2}$/.test(d.baseDate) ? d.baseDate : iso(today()) };
+}
+
+/* ---------- данные: демо ---------- */
+const DEMO_USERS = {
+  'demo-admin': { uid: 'demo-admin', name: 'Айгерим (админ)', email: 'aigerimmbakasova@gmail.com', verified: true },
+  'demo-member': { uid: 'demo-member', name: 'Айгуль', email: 'munara@example.com', verified: true },
+  'demo-new': { uid: 'demo-new', name: 'Зарина', email: 'zarina@example.com', verified: true }
+};
+function demoSeed() {
+  const names = ['Айгуль', 'Нурия', 'Мадина', 'Асель', 'Жылдыз', 'Гульмира', 'Айпери', 'Бегимай', 'Чынара', 'Амина', 'Мээрим', 'Айжан', 'Нургуль', 'Самара', 'Элнура', 'Айдана', 'Динара', 'Каныкей', 'Салтанат', 'Жибек', 'Акмарал', 'Бактыгуль', 'Нуриза', 'Сезим', 'Алтынай', 'Айсулуу', 'Эльвира', 'Гулиза', 'Мариям', 'Айгерим'];
+  const p0 = perIdx(today()), base = iso(perStart(p0 - 9)), g1 = { name: 'Хатм-группа 1', wa: '', note: 'Хатм-дуа устазы — в последний день периода, в 20:00 в нашем чате.', baseH: 7, baseDate: base,
+    members: names.map((n, i) => ({ name: n, uid: i === 0 ? 'demo-member' : i === 29 ? 'demo-admin' : null })), memberUids: ['demo-member', 'demo-admin'], admins: ['demo-admin'] };
+  const cur = 16, marks = {}, exc = {};
+  for (let h = 7; h <= cur; h++) for (let p = 1; p <= 30; p++) {
+    const r = (h * 31 + p * 17) % 23;
+    if (h < cur ? !(h === 10 && p === 12) : r < 9 && p !== 1) marks[`h${h}_p${p}`] = { h, p, at: 1, u: p === 1 ? 'demo-member' : p === 30 ? 'demo-admin' : null };
+  }
+  exc[`h${cur}_p7`] = { h: cur, p: 7, u: 'x7', reason: 'haid', at: 1 };
+  const g2 = { name: 'Хатм-группа 2', wa: '', note: '', baseH: 1, baseDate: iso(perStart(p0)), members: ['Айгуль', 'Нурия', 'Самара', 'Эльмира', 'Гульнара'].map(n => ({ name: n, uid: null })), memberUids: [], admins: [] };
+  return { user: null, users: {}, groups: { g1, g2 }, marks: { g1: marks, g2: {} }, exc: { g1: exc, g2: {} }, reqs: { g1: { 'demo-x': { name: 'Айпери (пример заявки)', p: 0, email: 'aiperi@example.com', at: 1 } }, g2: {} } };
+}
+function demoBE() {
+  let D = LS.get('demo', null) || demoSeed();
+  const subs = {}, cl = o => JSON.parse(JSON.stringify(o ?? null));
+  const on = (ch, f) => { (subs[ch] = subs[ch] || new Set()).add(f); setTimeout(f, 0); return () => subs[ch].delete(f); };
+  const emit = (...chs) => { LS.set('demo', D); chs.forEach(ch => (subs[ch] || []).forEach(f => f())); };
+  const as = id => { D.user = cl(DEMO_USERS[id]); emit('auth'); };
+  return { mode: 'demo', demoAs: as,
+    onAuth: cb => on('auth', () => cb(cl(D.user))),
+    google: async () => as('demo-new'), login: async () => as('demo-new'),
+    register: async n => { as('demo-new'); D.user.name = n; emit('auth'); },
+    reset: async () => { }, logout: async () => { D.user = null; emit('auth'); },
+    watchGroups: cb => on('groups', () => cb(Object.entries(D.groups).map(([id, g]) => ({ id, ...cl(g) })))),
+    createGroup: async d => { const id = 'g' + Date.now(); D.groups[id] = cl(d); D.marks[id] = {}; D.exc[id] = {}; D.reqs[id] = {}; emit('groups'); return id; },
+    updateGroup: async (id, d) => { Object.assign(D.groups[id], cl(d)); emit('groups'); },
+    deleteGroup: async id => { delete D.groups[id]; emit('groups'); },
+    watchMarks: (g, cb) => on('m:' + g, () => cb(new Map(Object.entries(cl(D.marks[g] || {}))))),
+    setMark: async (g, h, p, v, u) => { D.marks[g] = D.marks[g] || {}; if (v) D.marks[g][`h${h}_p${p}`] = { h, p, at: Date.now(), by: D.user?.uid, u: u || null }; else delete D.marks[g][`h${h}_p${p}`]; emit('m:' + g); },
+    watchExcuses: (g, uid, cb) => on('x:' + g, () => cb(new Map(Object.entries(cl(D.exc[g] || {})).filter(([, x]) => !uid || x.u === uid)))),
+    setExcuse: async (g, h, p, u, reason) => { D.exc[g] = D.exc[g] || {}; if (reason) D.exc[g][`h${h}_p${p}`] = { h, p, u, reason, at: Date.now() }; else delete D.exc[g][`h${h}_p${p}`]; emit('x:' + g); },
+    watchRequests: (g, cb) => on('r:' + g, () => cb(Object.entries(D.reqs[g] || {}).map(([uid, r]) => ({ uid, ...cl(r) })))),
+    getRequest: async (g, uid) => cl((D.reqs[g] || {})[uid] || null),
+    sendRequest: async (g, uid, d) => { D.reqs[g] = D.reqs[g] || {}; D.reqs[g][uid] = cl(d); emit('r:' + g); },
+    delRequest: async (g, uid) => { if (D.reqs[g]) delete D.reqs[g][uid]; emit('r:' + g); },
+    getMe: async uid => cl(D.users[uid] || {}),
+    saveMe: async (uid, d) => { D.users[uid] = { ...(D.users[uid] || {}), ...cl(d) }; LS.set('demo', D); }
+  };
+}
+
+/* ---------- данные: Firebase ---------- */
+async function firebaseBE(conf) {
+  const B = 'https://www.gstatic.com/firebasejs/11.10.0/';
+  const [{ initializeApp }, A, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+  const app = initializeApp(conf), auth = A.getAuth(app), db = F.getFirestore(app);
+  A.getRedirectResult(auth).catch(() => { });
+  const U = u => u && { uid: u.uid, name: u.displayName || '', email: u.email || '', verified: u.emailVerified };
+  const snapMap = s => new Map(s.docs.map(d => [d.id, d.data()]));
+  return { mode: 'firebase',
+    onAuth: cb => A.onAuthStateChanged(auth, u => cb(U(u))),
+    async google() {
+      const p = new A.GoogleAuthProvider();
+      try { await A.signInWithPopup(auth, p); }
+      catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) await A.signInWithRedirect(auth, p); else throw e; }
+    },
+    login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
+    async register(n, e, p) { const c = await A.createUserWithEmailAndPassword(auth, e, p); await A.updateProfile(c.user, { displayName: n }); await auth.currentUser.reload(); S.user = U(auth.currentUser); },
+    reset: e => A.sendPasswordResetEmail(auth, e),
+    logout: () => A.signOut(auth),
+    watchGroups: (cb, err) => F.onSnapshot(F.collection(db, 'groups'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), err),
+    createGroup: d => F.addDoc(F.collection(db, 'groups'), d).then(r => r.id),
+    updateGroup: (id, d) => F.updateDoc(F.doc(db, 'groups', id), d),
+    deleteGroup: id => F.deleteDoc(F.doc(db, 'groups', id)),
+    watchMarks: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'marks'), s => cb(snapMap(s)), () => cb(new Map())),
+    setMark: (g, h, p, v, u) => { const r = F.doc(db, 'groups', g, 'marks', `h${h}_p${p}`); return v ? F.setDoc(r, { h, p, at: Date.now(), by: auth.currentUser.uid, u: u || null }) : F.deleteDoc(r); },
+    watchExcuses: (g, uid, cb) => { const c = F.collection(db, 'groups', g, 'excuses'); return F.onSnapshot(uid ? F.query(c, F.where('u', '==', uid)) : c, s => cb(snapMap(s)), () => cb(new Map())); },
+    setExcuse: (g, h, p, u, reason) => { const r = F.doc(db, 'groups', g, 'excuses', `h${h}_p${p}`); return reason ? F.setDoc(r, { h, p, u, reason, at: Date.now() }) : F.deleteDoc(r); },
+    watchRequests: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'requests'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), () => cb([])),
+    getRequest: (g, uid) => F.getDoc(F.doc(db, 'groups', g, 'requests', uid)).then(s => s.exists() ? s.data() : null),
+    sendRequest: (g, uid, d) => F.setDoc(F.doc(db, 'groups', g, 'requests', uid), d),
+    delRequest: (g, uid) => F.deleteDoc(F.doc(db, 'groups', g, 'requests', uid)),
+    getMe: uid => F.getDoc(F.doc(db, 'users', uid)).then(s => s.exists() ? s.data() : {}),
+    saveMe: (uid, d) => F.setDoc(F.doc(db, 'users', uid), d, { merge: true })
+  };
+}
+
+/* ---------- состояние ---------- */
+const S = { be: null, user: null, ready: false, groups: null, gid: LS.get('gid', null), marks: new Map(), exc: new Map(), reqs: [], key: undefined,
+  tab: 'home', viewH: null, onlyLeft: false, year: new Date().getFullYear(), me: {}, auth: 'login', join: { step: 'q' }, err: '' };
+const isDev = () => !!S.user && (S.be?.mode === 'demo' || S.user.verified) && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
+const isAdm = g => !!g && !!S.user && (isDev() || g.admins.includes(S.user.uid));
+const myPos = g => { if (!g || !S.user) return null; const i = g.members.findIndex(m => m.uid === S.user.uid); return i < 0 ? null : i + 1; };
+const curGroup = () => (S.groups || []).find(g => g.id === S.gid) || null;
+const isDone = (h, p) => S.marks.has(`h${h}_p${p}`);
+const excOf = (h, p) => S.exc.get(`h${h}_p${p}`);
+const cntDone = (g, h) => g.members.reduce((n, m, i) => n + (m.name && isDone(h, i + 1) ? 1 : 0), 0);
+const cntNamed = g => g.members.filter(m => m.name).length;
+const REASONS = { haid: 'rHaid', ill: 'rIll', other: 'rOther' };
+
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2400); }
+const fail = e => { console.error(e); toast(t('err')); };
+
+function onGroups() {
+  const ok = g => g && (myPos(g) || isAdm(g));
+  if (!ok(curGroup())) S.gid = (S.groups.find(g => myPos(g)) || S.groups.find(g => isAdm(g)) || {}).id || null;
+  LS.set('gid', S.gid); attach(); checkPending(); render();
+}
+function attach() {
+  const g = curGroup(), key = g ? g.id + (isAdm(g) ? ':a' : ':m') : null;
+  if (S.key === key) return;
+  (S.un || []).forEach(f => f && f()); S.un = []; S.marks = new Map(); S.exc = new Map(); S.reqs = []; S.key = key; S.viewH = null;
+  if (!g) return;
+  S.un.push(S.be.watchMarks(g.id, m => { S.marks = m; render(); }));
+  S.un.push(S.be.watchExcuses(g.id, isAdm(g) ? null : S.user.uid, x => { S.exc = x; render(); }));
+  if (isAdm(g)) S.un.push(S.be.watchRequests(g.id, r => { S.reqs = r.sort((a, b) => (a.at || 0) - (b.at || 0)); render(); }));
+}
+async function checkPending() {
+  const p = S.me.pending; if (!p || !S.user || !S.groups) return;
+  const g = S.groups.find(x => x.id === p.gid);
+  if (!g) { S.me.pending = null; S.be.saveMe(S.user.uid, { pending: null }); return render(); }
+  if (myPos(g)) { S.me.pending = null; S.be.saveMe(S.user.uid, { pending: null }); S.gid = g.id; LS.set('gid', g.id); attach(); toast(t('approved')); return render(); }
+  const r = await S.be.getRequest(g.id, S.user.uid).catch(() => undefined);
+  if (r === null && S.me.pending) { S.declined = g.name; S.me.pending = null; S.be.saveMe(S.user.uid, { pending: null }); render(); }
+}
+async function init() {
+  try { S.be = CFG.firebase ? await firebaseBE(CFG.firebase) : demoBE(); }
+  catch (e) { console.error(e); S.be = demoBE(); }
+  S.be.onAuth(u => {
+    S.user = u; S.ready = true; S.groups = null; S.me = {}; S.declined = null; (S.un || []).forEach(f => f && f()); S.un = []; S.key = undefined;
+    S.unG && S.unG(); S.unG = null; S.tab = 'home'; S.join = { step: 'q' };
+    if (u) {
+      S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); }).catch(() => { });
+      S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name)); onGroups(); }, () => { S.groups = []; render(); });
+    }
+    render();
+  });
+}
+
+/* ---------- графика ---------- */
+const ART = `<svg class="art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff">${[[30, 18, 1.2], [70, 40, .8], [112, 12, 1], [160, 30, .7], [210, 10, 1.1], [250, 38, .8], [300, 20, 1], [344, 44, .7], [372, 14, 1.2], [140, 52, .6], [230, 58, .6], [52, 62, .6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>
+<path d="M336 22a14 14 0 1 0 12 22 11 11 0 1 1-12-22z" fill="#f3dcae"/>
+<path d="M0 92 46 66 78 82 120 54 170 86 214 60 262 84 300 64 352 88 400 70V120H0z" fill="#5b2b52" opacity=".75"/>
+<path d="M0 104 60 86 110 100 160 84 220 102 280 88 340 104 400 92V120H0z" fill="#7a3a5e" opacity=".85"/>
+<g fill="#f6f1ee"><path d="M0 112q100-10 200 0t200 0V120H0z"/></g>
+<g fill="#3d1d3f"><rect x="64" y="92" width="5" height="18" rx="1"/><path d="M66.5 84l3 8h-6z"/><path d="M76 110v-9a12 12 0 0 1 24 0v9z"/><path d="M88 84v5" stroke="#3d1d3f" stroke-width="1.5"/><circle cx="88" cy="83" r="1.6"/></g>
+</svg>`;
+const LOGO = `<i><svg viewBox="0 0 26 26"><path d="M13 1.5l3.2 3.9 5-.7-.7 5 3.9 3.3-3.9 3.2.7 5-5-.7L13 24.5l-3.2-3.9-5 .7.7-5L1.6 13l3.9-3.3-.7-5 5 .7z" fill="#d9a752"/><path d="M9 10.2c1.4-.4 2.8-.3 4 .5 1.2-.8 2.6-.9 4-.5v6.6c-1.4-.4-2.8-.3-4 .5-1.2-.8-2.6-.9-4-.5z" fill="none" stroke="#21152f" stroke-width="1.3" stroke-linejoin="round"/></svg></i>`;
+const CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WA = '<svg viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.4c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.3 3.3 0 0 0-1 2.5 5.8 5.8 0 0 0 1.2 3 13 13 0 0 0 5 4.4c1.9.8 2.6.9 3.5.7a3 3 0 0 0 2-1.4 2.4 2.4 0 0 0 .2-1.4c-.1-.1-.3-.2-.7-.4z"/></svg>';
+const TI = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  group: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.6c2.4-.3 4.3 1.2 4.8 4.4"/>',
+  stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+  admin: '<path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>'
+};
+const initials = n => (String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+function sky(size, inner) {
+  return `<header class="sky ${size}"><div class="top"><div class="brand">${LOGO}<span>${esc(curGroup()?.name || t('app'))}</span></div>${S.user ? `<button class="av" data-act="acc" aria-label="${esc(t('acc'))}">${esc(initials(S.user.name || S.user.email))}</button>` : ''}</div>${inner}${ART}</header>`;
+}
+
+/* ---------- экраны ---------- */
+function render() {
+  if (S.editing) return;
+  const a = $('#app');
+  if (!S.ready || (S.user && S.groups === null)) { a.innerHTML = `<div class="spin">${esc(t('loading'))}</div>`; return; }
+  if (!S.user) { a.innerHTML = vWelcome(); return; }
+  const g = curGroup();
+  if (!g) { a.innerHTML = vJoin(); return; }
+  if (S.tab === 'admin' && !isAdm(g)) S.tab = 'home';
+  a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
+}
+function langRow() { return `<div class="langs">${[['ru', 'RU'], ['ky', 'KG'], ['tr', 'TR']].map(([k, l]) => `<button data-act="lang" data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+
+function vWelcome() {
+  const reg = S.auth === 'reg';
+  return `<header class="sky big"><div class="top"><div class="brand">${LOGO}<span>${esc(t('app'))}</span></div></div><h1>${esc(t('tagline'))}</h1>${ART}</header>
+  <div class="wrap">
+    <div class="card"><ul class="how"><li><i>1</i><span>${esc(t('how1'))}</span></li><li><i>2</i><span>${esc(t('how2'))}</span></li><li><i>3</i><span>${esc(t('how3'))}</span></li></ul></div>
+    ${S.be.mode === 'demo' ? `<div class="demo"><p>${esc(t('demoNote'))}</p><div class="row"><button data-act="demo" data-u="demo-member">${esc(t('dMember'))}</button><button data-act="demo" data-u="demo-admin">${esc(t('dAdmin'))}</button><button data-act="demo" data-u="demo-new">${esc(t('dNew'))}</button></div></div>` : ''}
+    <div class="card">
+      <button class="btn line" data-act="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 0 0 6.3 14.7z"/><path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.5-5.2l-6.2-5.3A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4 5.5l6.2 5.3C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>${esc(t('google'))}</button>
+      <div class="or">${esc(t('or'))}</div>
+      <form class="form" id="authf">
+        ${reg ? `<input class="inp" name="n" autocomplete="name" placeholder="${esc(t('name'))}" required maxlength="60">` : ''}
+        <input class="inp" name="e" type="email" autocomplete="email" placeholder="${esc(t('email'))}" required>
+        <input class="inp" name="p" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="${esc(t('pass'))}" required minlength="6">
+        <div class="err">${esc(S.err)}</div>
+        <button class="btn" type="submit">${esc(t(reg ? 'register' : 'login'))}</button>
+      </form>
+      <div class="center"><button class="link" data-act="authmode">${esc(t(reg ? 'toLogin' : 'toReg'))}</button>${reg ? '' : `<br><button class="link" data-act="forgot">${esc(t('forgot'))}</button>`}</div>
+    </div>
+    <div style="margin:6px 0 14px">${langRow()}</div>
+    ${foot()}
+  </div>`;
+}
+function foot() { const c = CFG.contact || {}; return c.phone || c.email ? `<p class="foot">${esc(t('contact'))}<br>${c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : ''}${c.phone && c.email ? ' · ' : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</p>` : ''; }
+
+function vJoin() {
+  const J = S.join, gs = S.groups;
+  const head = sky('small', `<h2>${esc(t('app'))}</h2>`);
+  if (S.me.pending) {
+    const g = gs.find(x => x.id === S.me.pending.gid);
+    return head + `<div class="wrap"><div class="card center"><div style="font-size:40px">⏳</div><h3 style="color:var(--ink);font-size:19px">${esc(t('pendingT'))}</h3><p class="muted">${esc(t('pending', g?.name || ''))}</p><button class="btn ghost" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>${foot()}</div>`;
+  }
+  let body = '';
+  if (S.declined) body += `<div class="card excbox">${esc(t('declined', S.declined))}</div>`;
+  if (!gs.length) body += `<div class="card empty">${esc(t('noGroups'))}</div>` + (isDev() ? `<button class="btn" data-act="newg">＋ ${esc(t('newGroup'))}</button>` : '');
+  else if (J.step === 'q') {
+    body += `<h3 style="margin:0 4px 12px;font-size:19px">${esc(t('q'))}</h3>
+      <button class="choice" data-act="jq" data-m="in"><span class="ic">🤍</span><span><b>${esc(t('inGroup'))}</b><small>${esc(t('inGroupS'))}</small></span></button>
+      <button class="choice" data-act="jq" data-m="new"><span class="ic">＋</span><span><b>${esc(t('join'))}</b><small>${esc(t('joinS'))}</small></span></button>`;
+  } else if (J.step === 'groups') {
+    body += `<button class="back" data-act="jback">${esc(t('back'))}</button><h3 style="margin:0 4px 12px;font-size:19px">${esc(t('pickGroup'))}</h3>` +
+      gs.map(g => `<button class="choice" data-act="jg" data-g="${esc(g.id)}"><span class="ic">${esc(initials(g.name.replace(/\D/g, '') || g.name))}</span><span><b>${esc(g.name)}</b><small>${cntNamed(g)}/30</small></span></button>`).join('');
+  } else {
+    const g = gs.find(x => x.id === J.gid);
+    if (J.mode === 'in' && !J.newForm) {
+      body += `<button class="back" data-act="jback">${esc(t('back'))}</button><h3 style="margin:0 4px 12px;font-size:19px">${esc(t('pickName'))}</h3><div class="list">` +
+        g.members.map((m, i) => m.name ? `<div class="li"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b></span>${m.uid ? `<small class="muted">${esc(t('taken'))}</small>` : `<button class="btn ghost" style="width:auto;padding:8px 14px;font-size:14px" data-act="claim" data-p="${i + 1}">${esc(t('itsMe'))}</button>`}</div>` : '').join('') +
+        `</div><button class="btn line" data-act="jnew">${esc(t('notInList'))}</button>`;
+    } else {
+      body += `<button class="back" data-act="jback">${esc(t('back'))}</button><div class="card"><h3 style="color:var(--ink);font-size:18px">${esc(g.name)}</h3><form class="form" id="joinf"><input class="inp" name="n" maxlength="60" required placeholder="${esc(t('yourName'))}" value="${esc(S.user.name || '')}"><button class="btn" type="submit">${esc(t('send'))}</button></form><p class="muted small">${esc(t('joinNote'))}</p></div>`;
+    }
+  }
+  return head + `<div class="wrap" style="margin-top:-26px">${body}${foot()}</div>`;
+}
+
+function vHome(g) {
+  const h = curH(g), p = myPos(g), dl = daysLeft(g), done = cntDone(g, h), tot = cntNamed(g) || 30;
+  const top = `<h1>${esc(t('hatmN', h))}</h1><div class="sub">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}</div><span class="pill${dl <= 2 ? ' gold' : ''}">${esc(dl === 1 ? t('lastDay') : t('daysLeft', dl))}</span>`;
+  let mine;
+  if (p) {
+    const j = juzOf(p, h), d = isDone(h, p), x = !d && excOf(h, p);
+    mine = `<div class="card mine"><div class="lbl">${esc(t('yourJuz'))}</div>
+      <div class="disc${d ? ' done' : x ? ' exc' : ''}"><div><b>${j}</b><small>${esc(t('juzW'))}</small></div>${d ? `<span class="ck">${CK}</span>` : ''}</div>
+      ${d ? `<button class="link" data-act="unread">${esc(t('undo'))}</button>`
+        : x ? `<div class="excbox">${esc(t('cantSet', t(REASONS[x.reason] || 'rOther')))}</div><button class="btn" style="margin-top:12px" data-act="read">${esc(t('read'))}</button><button class="link" data-act="unexc">${esc(t('removeExc'))}</button>`
+        : `<button class="btn" data-act="read">${CK.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;stroke-width:2.6;fill:none"')}${esc(t('read'))}</button><button class="link" data-act="cant">${esc(t('cant'))}</button>`}
+    </div>`;
+  } else mine = `<div class="card mine muted">${esc(t('notInGroup'))}</div>`;
+  const prog = `<div class="card prog"><h3>${esc(t('groupProg'))}</h3><div class="row"><span class="num">${done}<small> / ${tot}</small></span><span class="muted small">${done >= tot ? '' : esc(t('left', tot - done))}</span></div><div class="bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>${done >= tot ? `<div class="small" style="color:var(--acc);font-weight:600">${esc(t('allDone'))}</div>` : ''}</div>`;
+  const note = g.note.trim() ? `<div class="card note"><h3>${esc(t('note'))}</h3><p>${esc(g.note)}</p></div>` : '';
+  const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
+  const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
+  return sky('big', top) + `<div class="wrap">${mine}${prog}${note}${next}${wa}</div>`;
+}
+
+function vGroup(g) {
+  const ch = curH(g), h = S.viewH ?? ch, adm = isAdm(g), me = myPos(g), done = cntDone(g, h);
+  const rows = g.members.map((m, i) => {
+    const p = i + 1; if (!m.name) return '';
+    const d = isDone(h, p), x = !d && excOf(h, p);
+    if (S.onlyLeft && d) return '';
+    const st = d ? `<span class="st ok">${CK}</span>` : x ? `<span class="st x" title="${esc(t(REASONS[x.reason] || 'rOther'))}">–</span>` : '<span class="st"></span>';
+    const sub = x && adm ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))} · ${esc(t('needSub'))}</small>` : x ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}</small>` : '';
+    const inner = `<span class="n">${p}</span><span class="nm"><b>${esc(m.name)}</b>${sub}</span>${p === me ? `<span class="tag a">${esc(t('you'))}</span>` : ''}<span class="j">${juzOf(p, h)}</span>${st}`;
+    return adm ? `<button class="li${p === me ? ' me' : ''}" data-act="tog" data-p="${p}" data-h="${h}">${inner}</button>` : `<div class="li${p === me ? ' me' : ''}">${inner}</div>`;
+  }).join('');
+  const top = `<h2>${esc(t('tGroup'))}</h2><div class="sub">${done} / ${cntNamed(g) || 30}</div>`;
+  return sky('small', top) + `<div class="wrap">
+    <div class="hnav"><button data-act="hprev" aria-label="‹">‹</button><div><b>${esc(t('hatmN', h))}</b><small class="muted">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}${h === ch ? ' · ' + esc(t('current')) : ''}</small></div><button data-act="hnext" aria-label="›" ${h >= ch + 1 ? 'disabled' : ''}>›</button></div>
+    <div class="seg"><button data-act="flt" data-v="0" class="${S.onlyLeft ? '' : 'on'}">${esc(t('all'))}</button><button data-act="flt" data-v="1" class="${S.onlyLeft ? 'on' : ''}">${esc(t('notYet'))} · ${(cntNamed(g) || 30) - done}</button></div>
+    <div class="list">${rows || `<div class="empty">${esc(t('nobodyLeft'))}</div>`}</div>
+    ${adm ? `<p class="muted small center">${esc(t('tapHint'))}</p>` : ''}
+  </div>`;
+}
+
+function vStats(g) {
+  const y = S.year, ch = curH(g), p = myPos(g), uid = S.user.uid;
+  const hs = [...S.marks.values()].map(m => m.h).filter(Number.isFinite);
+  const minH = Math.min(g.baseH, ...hs);
+  const list = []; for (let h = Math.min(ch, Math.max(...hs, ch)); h >= minH; h--) if (startOf(g, h).getFullYear() === y) list.push(h);
+  const mineMarks = [...S.marks.values()].filter(m => list.includes(m.h) && (m.u ? m.u === uid : p && m.p === p));
+  const tot = cntNamed(g) || 30;
+  const full = list.filter(h => cntDone(g, h) >= tot).length, sum = list.reduce((n, h) => n + cntDone(g, h), 0);
+  const hasPrev = minH < ch && startOf(g, minH).getFullYear() < y;
+  const top = `<h2>${esc(t('tStats'))}</h2><div class="sub">${y}</div>`;
+  return sky('small', top) + `<div class="wrap">
+    <div class="hnav"><button data-act="yprev" ${hasPrev ? '' : 'disabled'}>‹</button><div><b>${y}</b></div><button data-act="ynext" ${y >= new Date().getFullYear() ? 'disabled' : ''}>›</button></div>
+    ${list.length ? `${p ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('myRes', y))}</h3><div class="grid2"><div class="stat"><b>${mineMarks.length}</b><span>${esc(t('juzRead'))}</span></div><div class="stat"><b>${new Set(mineMarks.map(m => m.h)).size}</b><span>${esc(t('hatmsWith'))}</span></div></div>` : ''}
+    <h3 class="muted small" style="margin:4px 4px 8px">${esc(t('grpRes', y))}</h3>
+    <div class="grid2"><div class="stat"><b>${full}</b><span>${esc(t('hatmsDone'))}</span></div><div class="stat"><b>${sum}</b><span>${esc(t('totalJuz'))}</span></div></div>
+    <h3 class="muted small" style="margin:4px 4px 8px">${esc(t('byHatm'))}</h3>
+    <div class="list">${list.map(h => { const c = cntDone(g, h); return `<div class="hrow${c >= tot ? ' full' : ''}"><span class="t">№${h}<small>${esc(fmt(startOf(g, h)))}</small></span><span class="bar"><i style="width:${Math.round(c / tot * 100)}%"></i></span><span class="c">${c}/${tot}</span></div>`; }).join('')}</div>`
+      : `<div class="card empty">${esc(t('noData'))}</div>`}
+  </div>`;
+}
+
+function vAdmin(g) {
+  const h = curH(g);
+  const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', r.p) + ' · ' + (g.members[r.p - 1]?.name || '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
+  const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
+  return sky('small', `<h2>${esc(t('tAdmin'))}</h2><div class="sub">${esc(t('hatmN', h))}</div>`) + `<div class="wrap">
+    ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
+    <div class="card"><h3>${esc(t('copyT'))}</h3>
+      <button class="btn" data-act="list" data-w="cur">${esc(t('copyCur'))}</button>
+      <button class="btn ghost" data-act="list" data-w="next">${esc(t('copyNext'))}</button></div>
+    <h3 class="muted small" style="margin:16px 4px 8px">${esc(t('members'))}</h3>
+    <div class="list">${g.members.map((m, i) => `<button class="li" data-act="mem" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name || '—')}${m.uid && g.admins.includes(m.uid) ? ` <span class="tag a">${esc(t('admin'))}</span>` : ''}</b><small>${m.name ? esc(m.uid ? t('inApp') : t('notInApp')) : esc(t('free'))}</small></span><span class="muted">›</span></button>`).join('')}</div>
+    <button class="btn line" data-act="settings">${esc(t('settings'))}</button>
+    ${dev}
+  </div>`;
+}
+function tabs(g) {
+  const ts = [['home', 'tHome'], ['group', 'tGroup'], ['stats', 'tStats']].concat(isAdm(g) ? [['admin', 'tAdmin']] : []);
+  return `<nav class="tabs">${ts.map(([k, l]) => `<button data-act="tab" data-t="${k}" class="${S.tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${TI[k]}</svg>${esc(t(l))}${k === 'admin' && S.reqs.length ? `<span class="dot">${S.reqs.length}</span>` : ''}</button>`).join('')}</nav>`;
+}
+
+/* ---------- окна ---------- */
+function sheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="sh" role="dialog"><div class="grip"></div>${html}</div>`; s.hidden = false; }
+const sclose = () => { const s = $('#sheet'); s.hidden = true; s.innerHTML = ''; S.editing = false; render(); };
+function listText(g, h, marks) {
+  const head = t('listHead', g.name, h, fmt(startOf(g, h)), fmt(endOf(g, h)));
+  return head + '\n\n' + g.members.map((m, i) => m.name ? `${i + 1}. ${m.name} — ${t('juz', juzOf(i + 1, h))}${marks && isDone(h, i + 1) ? ' ✅' : ''}` : '').filter(Boolean).join('\n') + '\n\n' + t('listFoot');
+}
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); }
+  catch { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(t('copied'));
+}
+
+/* ---------- действия ---------- */
+const A = {
+  lang(el) { L = el.dataset.l; LS.set('lang', L); document.documentElement.lang = L === 'ky' ? 'ky' : L; document.title = t('app'); if (!$('#sheet').hidden) A.acc(); render(); },
+  demo(el) { S.be.demoAs(el.dataset.u); },
+  async google() { try { S.err = ''; await S.be.google(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') fail(e); } },
+  authmode() { S.auth = S.auth === 'reg' ? 'login' : 'reg'; S.err = ''; render(); },
+  async forgot() {
+    const e = $('#authf [name=e]')?.value.trim();
+    if (!e) { S.err = t('errEmail'); return render(); }
+    try { await S.be.reset(e); toast(t('resetSent')); } catch (x) { S.err = t('errEmail'); render(); }
+  },
+  acc() {
+    const g = curGroup(), mine = (S.groups || []).filter(x => myPos(x));
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(S.user.name || t('acc'))}</h3><p class="muted small" style="margin:0 0 16px">${esc(S.user.email || '')}${S.be.mode === 'demo' ? ' · demo' : ''}</p>
+      ${mine.length > 1 ? `<label class="f">${esc(t('myGroups'))}</label><div class="list" style="margin-top:10px">${mine.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b></span>${x.id === g?.id ? '<span class="tag a">✓</span>' : ''}</button>`).join('')}</div>` : ''}
+      <label class="f">${esc(t('lang'))}</label><div style="margin:10px 0 16px">${langRow()}</div>
+      <button class="btn line" data-act="logout">${esc(t('logout'))}</button>${foot()}`);
+  },
+  close: sclose,
+  async logout() { sclose(); await S.be.logout(); },
+  tab(el) { S.tab = el.dataset.t; S.viewH = null; render(); window.scrollTo(0, 0); },
+  // присоединение
+  jq(el) { S.join = { step: S.groups.length === 1 ? 'names' : 'groups', mode: el.dataset.m, gid: S.groups.length === 1 ? S.groups[0].id : null }; S.declined = null; render(); },
+  jg(el) { S.join.gid = el.dataset.g; S.join.step = 'names'; render(); },
+  jnew() { S.join.newForm = true; render(); },
+  jback() { const J = S.join; if (J.newForm && J.mode === 'in') J.newForm = false; else if (J.step === 'names' && S.groups.length > 1) J.step = 'groups'; else S.join = { step: 'q' }; render(); },
+  async claim(el) { const g = S.groups.find(x => x.id === S.join.gid), p = +el.dataset.p; await sendReq(g, g.members[p - 1].name, p); },
+  async cancelreq() { const p = S.me.pending; try { await S.be.delRequest(p.gid, S.user.uid); } catch { } S.me.pending = null; await S.be.saveMe(S.user.uid, { pending: null }).catch(() => { }); S.join = { step: 'q' }; render(); },
+  // отметки
+  async read() { const g = curGroup(), p = myPos(g), h = curH(g); try { await S.be.setMark(g.id, h, p, true, S.user.uid); if (excOf(h, p)) await S.be.setExcuse(g.id, h, p, S.user.uid, null); toast(t('doneMsg')); } catch (e) { fail(e); } },
+  async unread() { const g = curGroup(); try { await S.be.setMark(g.id, curH(g), myPos(g), false); } catch (e) { fail(e); } },
+  cant() { sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('cantT'))}</h3><p class="muted small">${esc(t('cantNote'))}</p><div class="form" style="margin-top:12px">${Object.entries(REASONS).map(([k, l]) => `<button class="btn ghost" data-act="setexc" data-r="${k}">${esc(t(l))}</button>`).join('')}</div>`); },
+  async setexc(el) { const g = curGroup(); sclose(); try { await S.be.setExcuse(g.id, curH(g), myPos(g), S.user.uid, el.dataset.r); } catch (e) { fail(e); } },
+  async unexc() { const g = curGroup(); try { await S.be.setExcuse(g.id, curH(g), myPos(g), S.user.uid, null); } catch (e) { fail(e); } },
+  async tog(el) { const g = curGroup(), p = +el.dataset.p, h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), g.members[p - 1].uid); } catch (e) { fail(e); } },
+  hprev() { const g = curGroup(); S.viewH = (S.viewH ?? curH(g)) - 1; render(); },
+  hnext() { const g = curGroup(); S.viewH = Math.min(curH(g) + 1, (S.viewH ?? curH(g)) + 1); render(); },
+  flt(el) { S.onlyLeft = el.dataset.v === '1'; render(); },
+  yprev() { S.year--; render(); }, ynext() { S.year++; render(); },
+  // админ
+  list(el) {
+    const g = curGroup(), cur = el.dataset.w === 'cur', h = curH(g) + (cur ? 0 : 1), txt = listText(g, h, cur);
+    S.listTxt = txt;
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(cur ? 'copyCur' : 'copyNext'))}</h3><textarea class="inp" readonly style="min-height:260px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendWa'))}</span>›</a>`);
+  },
+  cplist() { copyText(S.listTxt || ''); },
+  async appr(el) {
+    const g = curGroup(), r = S.reqs.find(x => x.uid === el.dataset.u); if (!r) return;
+    if (r.p && g.members[r.p - 1] && !g.members[r.p - 1].uid) return place(g, r, r.p);
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('pickSlot', r.name))}</h3><div class="list" style="margin-top:12px">${g.members.map((m, i) => m.uid ? '' : `<button class="li" data-act="place" data-u="${esc(r.uid)}" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${m.name ? esc(t('replaces', m.name)) : esc(t('free'))}</b><small>${esc(t('juz', juzOf(i + 1, curH(g))))}</small></span>›</button>`).join('')}</div>`);
+  },
+  async place(el) { const g = curGroup(), r = S.reqs.find(x => x.uid === el.dataset.u); sclose(); if (r) await place(g, r, +el.dataset.p); },
+  async decl(el) { try { await S.be.delRequest(curGroup().id, el.dataset.u); } catch (e) { fail(e); } },
+  mem(el) {
+    const g = curGroup(), p = +el.dataset.p, m = g.members[p - 1], isA = m.uid && g.admins.includes(m.uid);
+    S.editP = p;
+    sheet(`<button class="x" data-act="close">✕</button><h3>№${p} · ${esc(t('juz', juzOf(p, curH(g))))}</h3><p class="muted small">${m.name ? esc(m.uid ? t('inApp') : t('notInApp')) : esc(t('free'))}</p>
+      <form class="form" id="memf"><input class="inp" name="n" maxlength="60" value="${esc(m.name)}" placeholder="${esc(t('name'))}"><button class="btn" type="submit">${esc(t('save'))}</button></form>
+      ${m.uid ? `<button class="btn ghost" style="margin-top:8px" data-act="adm">${esc(t(isA ? 'unAdm' : 'makeAdm'))}</button><button class="btn line" data-act="unlink">${esc(t('unlink'))}</button>` : ''}
+      ${m.name ? `<button class="btn line" style="margin-top:8px;color:#b23a48" data-act="clr">${esc(t('clear'))}</button>` : ''}`);
+  },
+  async adm() { const g = curGroup(), m = g.members[S.editP - 1]; const admins = g.admins.includes(m.uid) ? g.admins.filter(u => u !== m.uid) : [...g.admins, m.uid]; sclose(); await S.be.updateGroup(g.id, { admins }).catch(fail); },
+  async unlink() { const g = curGroup(), m = g.members[S.editP - 1], uid = m.uid; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: x.name, uid: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
+  async clr() { const g = curGroup(), uid = g.members[S.editP - 1].uid; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: '', uid: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
+  settings() {
+    const g = curGroup(); S.editing = true;
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('settings'))}</h3><form class="form" id="setf" style="margin-top:10px">
+      <label class="f">${esc(t('gName'))}</label><input class="inp" name="name" maxlength="60" required value="${esc(g.name)}">
+      <label class="f">${esc(t('gWa'))}</label><input class="inp" name="wa" inputmode="url" placeholder="https://chat.whatsapp.com/…" value="${esc(g.wa)}">
+      <label class="f">${esc(t('gNote'))}</label><textarea class="inp" name="note" maxlength="600">${esc(g.note)}</textarea>
+      <label class="f">${esc(t('gH'))}</label><input class="inp" name="h" type="number" min="1" max="9999" value="${curH(g)}"><small class="muted">${esc(t('gHnote'))}</small>
+      <div class="err" id="seterr"></div><button class="btn" type="submit">${esc(t('save'))}</button></form>
+      ${isDev() ? `<button class="btn line" style="margin-top:8px;color:#b23a48" data-act="delg">${esc(t('del'))}</button>` : ''}`);
+  },
+  pickg(el) { S.gid = el.dataset.g; LS.set('gid', S.gid); attach(); if (!$('#sheet').hidden) sclose(); S.tab = isAdm(curGroup()) && S.tab === 'admin' ? 'admin' : 'home'; render(); },
+  newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
+  async delg(el) { const g = curGroup(); if (!el.dataset.ok) { el.dataset.ok = 1; el.textContent = t('delQ', g.name); return; } sclose(); await S.be.deleteGroup(g.id).catch(fail); }
+};
+async function sendReq(g, name, p) {
+  try {
+    await S.be.sendRequest(g.id, S.user.uid, { name: String(name).slice(0, 60), p: p || 0, email: S.user.email || '', at: Date.now() });
+    S.me.pending = { gid: g.id }; await S.be.saveMe(S.user.uid, { pending: S.me.pending }); render();
+  } catch (e) { fail(e); }
+}
+async function place(g, r, p) {
+  const members = g.members.map((x, i) => i === p - 1 ? { name: r.p === p && x.name ? x.name : r.name, uid: r.uid } : x);
+  try { await S.be.updateGroup(g.id, { members, memberUids: [...new Set([...g.memberUids, r.uid])] }); await S.be.delRequest(g.id, r.uid); toast(t('approved')); } catch (e) { fail(e); }
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'sheet') return sclose();
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = A[el.dataset.act]; if (f) { e.preventDefault(); f(el); }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, v = n => (f.elements[n]?.value || '').trim();
+  if (f.id === 'authf') {
+    const reg = S.auth === 'reg';
+    if (reg && !v('n')) { S.err = t('errName'); return render(); }
+    if (v('p').length < 6) { S.err = t('errWeak'); return render(); }
+    try { S.err = ''; reg ? await S.be.register(v('n'), v('e'), v('p')) : await S.be.login(v('e'), v('p')); }
+    catch (x) { const c = x.code || ''; S.err = c.includes('email-already') ? t('errExists') : c.includes('weak') ? t('errWeak') : c.includes('invalid-email') ? t('errEmail') : reg ? t('err') : t('errLogin'); render(); }
+  } else if (f.id === 'joinf') {
+    if (!v('n')) return;
+    await sendReq(S.groups.find(x => x.id === S.join.gid), v('n'), 0);
+  } else if (f.id === 'memf') {
+    const g = curGroup(), members = g.members.map((x, i) => i === S.editP - 1 ? { ...x, name: v('n').slice(0, 60) } : x);
+    sclose(); await S.be.updateGroup(g.id, { members }).catch(fail); toast(t('saved'));
+  } else if (f.id === 'setf') {
+    const g = curGroup(), wa = v('wa');
+    if (wa && !safeUrl(wa)) { $('#seterr').textContent = t('errUrl'); return; }
+    const d = { name: v('name') || g.name, wa, note: v('note').slice(0, 600) };
+    const nh = Math.round(+v('h'));
+    if (Number.isFinite(nh) && nh >= 1 && nh !== curH(g)) { d.baseH = nh; d.baseDate = iso(today()); }
+    sclose(); await S.be.updateGroup(g.id, d).catch(fail); toast(t('saved'));
+  } else if (f.id === 'newgf') {
+    const name = v('name'); if (!name) return;
+    sclose();
+    try { const id = await S.be.createGroup({ name, wa: '', note: '', baseH: 1, baseDate: iso(today()), members: Array.from({ length: 30 }, () => ({ name: '', uid: null })), memberUids: [], admins: [S.user.uid], createdAt: Date.now() }); S.gid = id; LS.set('gid', id); } catch (x) { fail(x); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) sclose(); });
+document.documentElement.lang = L; document.title = t('app');
+render(); init();
