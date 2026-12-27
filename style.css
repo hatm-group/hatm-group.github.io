@@ -178,3 +178,15 @@ label.f{font-size:13.5px;color:var(--mut);display:block;margin:4px 0 -4px 2px}
 .lbox h1{margin:6px 0 2px;font-size:24px}
 .lbox p{margin:0 0 20px;color:var(--mut)}
 @media(min-width:760px){#app:has(.langscr){padding-bottom:0}.langscr{min-height:calc(100vh - 56px)}}
+
+.gchips{display:flex;gap:6px;overflow-x:auto;margin:14px -4px 0;padding:0 4px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchips button{flex:none;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13.5px;font-weight:500}
+.gchips button.on{background:#fff;color:var(--n1);border-color:#fff}
+.gchips+h1{margin-top:14px}
+.arow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.arow:first-of-type{border-top:0}
+.arow .chip,.next .chip{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--acc);font-weight:700;display:grid;place-items:center;flex:none}
+.abtn{padding:9px 14px;border-radius:12px;background:var(--soft);color:var(--acc);font-weight:600;font-size:14px;display:flex;align-items:center;gap:5px}
+.abtn svg{width:15px;height:15px;stroke:currentColor;stroke-width:3;fill:none}
+.abtn.on{background:var(--gold);color:var(--n1)}

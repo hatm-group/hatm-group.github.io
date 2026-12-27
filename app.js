@@ -23,7 +23,7 @@ ru: {
   dMember: 'Участницы', dAdmin: 'Админа', dNew: 'Новенькой',
   q: 'Ты уже в группе или хочешь присоединиться?', inGroup: 'Я уже в группе', inGroupS: 'Найду своё имя в списке',
   join: 'Хочу присоединиться', joinS: 'Отправлю заявку админу', back: '‹ Назад',
-  pickGroup: 'Выбери группу', pickName: 'Найди своё имя', itsMe: 'Это я', taken: 'уже вошла', notInList: 'Меня нет в списке',
+  pickGroup: 'В какой хатм-группе ты читаешь?', pickGroupS: 'Если ты в нескольких группах — выбери одну, потом сможешь добавить другую.', pickName: 'Найди своё имя', itsMe: 'Это я', taken: 'уже вошла', notInList: 'Меня нет в списке',
   yourName: 'Твоё имя и фамилия', send: 'Отправить заявку', joinNote: 'Админ группы получит заявку и добавит тебя в список.',
   pendingT: 'Заявка отправлена', pending: 'Ждём, когда админ группы «{0}» подтвердит. Можно закрыть приложение — после подтверждения здесь откроется твоя группа.',
   cancelReq: 'Отменить заявку', declined: 'Заявку в «{0}» не приняли. Можно выбрать группу ещё раз или написать админу.', noGroups: 'Групп пока нет.',
@@ -54,6 +54,10 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  ahead: 'Читаю наперёд', aheadNote: 'Прочитала будущий джуз заранее — отметь его здесь, он засчитается в свой хатм.',
+  mark: 'Отметить', marked: 'Прочитано', prevMiss: 'Джуз {0} прошлого хатма №{1} не отмечен', markLate: 'Отметить, что прочитала',
+  joinMore: 'Я читаю ещё в одной группе', joinMoreS: 'Добавить ещё одну хатм-группу', myGroupsT: 'Мои группы',
+  pendingShort: 'Заявка в «{0}» ждёт подтверждения админа', allIn: 'Ты уже во всех группах.',
   instT: 'Пользуйся как приложением', instIos: 'Нажми «Поделиться» внизу Safari, затем «На экран „Домой“». Иконка «Хатм» появится на телефоне.',
   instAnd: 'Добавь сайт на главный экран — он будет открываться как обычное приложение.', instBtn: 'Добавить на главный экран',
   instMenu: 'В меню браузера ⋮ выбери «Добавить на главный экран» или «Установить приложение».', ok: 'Понятно', instAcc: 'Установить на телефон'
@@ -70,7 +74,7 @@ ky: {
   dMember: 'Катышуучу', dAdmin: 'Админ', dNew: 'Жаңы келген',
   q: 'Сен топтосуңбу же кошулгуң келеби?', inGroup: 'Мен топтомун', inGroupS: 'Тизмеден атымды табам',
   join: 'Кошулгум келет', joinS: 'Админге өтүнүч жөнөтөм', back: '‹ Артка',
-  pickGroup: 'Топту танда', pickName: 'Атыңды тап', itsMe: 'Бул мен', taken: 'кирген', notInList: 'Мен тизмеде жокмун',
+  pickGroup: 'Кайсы хатм-топто окуйсуң?', pickGroupS: 'Бир нече топто болсоң — бирөөнү танда, кийин башкасын кошо аласың.', pickName: 'Атыңды тап', itsMe: 'Бул мен', taken: 'кирген', notInList: 'Мен тизмеде жокмун',
   yourName: 'Аты-жөнүң', send: 'Өтүнүч жөнөтүү', joinNote: 'Топтун админи өтүнүчүңдү алып, сени тизмеге кошот.',
   pendingT: 'Өтүнүч жөнөтүлдү', pending: '«{0}» тобунун админи ырастаганын күтөбүз. Тиркемени жаба берсең болот — ырасталгандан кийин бул жерде тобуң ачылат.',
   cancelReq: 'Өтүнүчтү жокко чыгаруу', declined: '«{0}» тобуна өтүнүч кабыл алынган жок. Кайра танда же админге жаз.', noGroups: 'Азырынча топ жок.',
@@ -101,6 +105,10 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  ahead: 'Алдын ала окуйм', aheadNote: 'Келерки параны эрте окуп койсоң — бул жерден белгиле, ал өз хатмына эсептелет.',
+  mark: 'Белгилөө', marked: 'Окулду', prevMiss: 'Мурунку №{1} хатмдагы {0}-пара белгиленген эмес', markLate: 'Окуганымды белгилөө',
+  joinMore: 'Мен дагы бир топто окуйм', joinMoreS: 'Дагы бир хатм-топ кошуу', myGroupsT: 'Менин топторум',
+  pendingShort: '«{0}» тобуна өтүнүч админдин ырастоосун күтүүдө', allIn: 'Сен бардык топтордосуң.',
   instT: 'Тиркеме катары колдон', instIos: 'Safari\'дин ылдый жагындагы «Бөлүшүү» баскычын, андан кийин «Башкы экранга» дегенди бас. «Хатм» иконкасы телефонуңда пайда болот.',
   instAnd: 'Сайтты башкы экранга кош — ал кадимки тиркемедей ачылат.', instBtn: 'Башкы экранга кошуу',
   instMenu: 'Браузердин ⋮ менюсунан «Башкы экранга кошуу» же «Тиркемени орнотуу» дегенди танда.', ok: 'Түшүндүм', instAcc: 'Телефонго орнотуу'
@@ -221,7 +229,7 @@ async function firebaseBE(conf) {
 
 /* ---------- состояние ---------- */
 const S = { langSet: LANG_SET, be: null, user: null, ready: false, groups: null, gid: LS.get('gid', null), marks: new Map(), exc: new Map(), reqs: [], key: undefined,
-  tab: 'home', viewH: null, onlyLeft: false, year: new Date().getFullYear(), me: {}, auth: 'login', join: { step: 'q' }, err: '' };
+  tab: 'home', viewH: null, onlyLeft: false, year: new Date().getFullYear(), me: {}, auth: 'login', join: {}, err: '' };
 const isDev = () => !!S.user && (S.be?.mode === 'demo' || S.user.verified) && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isAdm = g => !!g && !!S.user && (isDev() || g.admins.includes(S.user.uid));
 const myPos = g => { if (!g || !S.user) return null; const i = g.members.findIndex(m => m.uid === S.user.uid); return i < 0 ? null : i + 1; };
@@ -262,7 +270,7 @@ async function init() {
   catch (e) { console.error(e); S.be = demoBE(); }
   S.be.onAuth(u => {
     S.user = u; S.ready = true; S.groups = null; S.me = {}; S.declined = null; (S.un || []).forEach(f => f && f()); S.un = []; S.key = undefined;
-    S.unG && S.unG(); S.unG = null; S.tab = 'home'; S.join = { step: 'q' };
+    S.unG && S.unG(); S.unG = null; S.tab = 'home'; S.join = {};
     if (u) {
       S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); }).catch(() => { });
       S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name)); onGroups(); }, () => { S.groups = []; render(); });
@@ -302,7 +310,7 @@ function render() {
   if (!S.ready || (S.user && S.groups === null)) { a.innerHTML = `<div class="spin">${esc(t('loading'))}</div>`; return; }
   if (!S.user) { a.innerHTML = vWelcome(); return; }
   const g = curGroup();
-  if (!g) { a.innerHTML = vJoin(); return; }
+  if (!g || S.joinMore) { a.innerHTML = vJoin(); return; }
   if (S.tab === 'admin' && !isAdm(g)) S.tab = 'home';
   a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
 }
@@ -337,33 +345,32 @@ function vWelcome() {
 function foot() { const c = CFG.contact || {}; return c.phone || c.email ? `<p class="foot">${esc(t('contact'))}<br>${c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : ''}${c.phone && c.email ? ' · ' : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</p>` : ''; }
 
 function vJoin() {
-  const J = S.join, gs = S.groups;
-  const head = sky('small', `<h2>${esc(t('app'))}</h2>`);
-  if (S.me.pending) {
-    const g = gs.find(x => x.id === S.me.pending.gid);
+  const J = S.join, more = !!S.joinMore;
+  const gs = S.groups.filter(g => !myPos(g));
+  const head = sky('small', `<h2>${esc(t(more ? 'joinMoreS' : 'app'))}</h2>`);
+  if (S.me.pending && !more) {
+    const g = S.groups.find(x => x.id === S.me.pending.gid);
     return head + `<div class="wrap"><div class="card center"><div style="font-size:40px">⏳</div><h3 style="color:var(--ink);font-size:19px">${esc(t('pendingT'))}</h3><p class="muted">${esc(t('pending', g?.name || ''))}</p><button class="btn ghost" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>${foot()}</div>`;
   }
-  let body = '';
+  let body = more ? `<button class="back" data-act="jcancel">${esc(t('back'))}</button>` : '';
   if (S.declined) body += `<div class="card excbox">${esc(t('declined', S.declined))}</div>`;
-  if (!gs.length) body += `<div class="card empty">${esc(t('noGroups'))}</div>` + (isDev() ? `<button class="btn" data-act="newg">＋ ${esc(t('newGroup'))}</button>` : '');
-  else if (J.step === 'q') {
-    body += `<h3 style="margin:0 4px 12px;font-size:19px">${esc(t('q'))}</h3>
-      <button class="choice" data-act="jq" data-m="in"><span class="ic">🤍</span><span><b>${esc(t('inGroup'))}</b><small>${esc(t('inGroupS'))}</small></span></button>
-      <button class="choice" data-act="jq" data-m="new"><span class="ic">＋</span><span><b>${esc(t('join'))}</b><small>${esc(t('joinS'))}</small></span></button>`;
-  } else if (J.step === 'groups') {
-    body += `<button class="back" data-act="jback">${esc(t('back'))}</button><h3 style="margin:0 4px 12px;font-size:19px">${esc(t('pickGroup'))}</h3>` +
-      gs.map(g => `<button class="choice" data-act="jg" data-g="${esc(g.id)}"><span class="ic">${esc(initials(g.name.replace(/\D/g, '') || g.name))}</span><span><b>${esc(g.name)}</b><small>${cntNamed(g)}/30</small></span></button>`).join('');
+  if (!S.groups.length) body += `<div class="card empty">${esc(t('noGroups'))}</div>` + (isDev() ? `<button class="btn" data-act="newg">＋ ${esc(t('newGroup'))}</button>` : '');
+  else if (!gs.length) body += `<div class="card empty">${esc(t('allIn'))}</div>`;
+  else if (!J.gid) {
+    body += `<h3 style="margin:0 4px 4px;font-size:19px">${esc(t('pickGroup'))}</h3><p class="muted small" style="margin:0 4px 12px">${esc(t('pickGroupS'))}</p>` +
+      gs.map(g => `<button class="choice" data-act="jg" data-g="${esc(g.id)}"><span class="ic">${esc(g.name.replace(/\D/g, '').slice(0, 2) || initials(g.name))}</span><span><b>${esc(g.name)}</b><small>${cntNamed(g)}/30</small></span></button>`).join('');
   } else {
-    const g = gs.find(x => x.id === J.gid);
-    if (J.mode === 'in' && !J.newForm) {
-      body += `<button class="back" data-act="jback">${esc(t('back'))}</button><h3 style="margin:0 4px 12px;font-size:19px">${esc(t('pickName'))}</h3><div class="list">` +
+    const g = S.groups.find(x => x.id === J.gid);
+    const backBtn = gs.length > 1 || more ? `<button class="back" data-act="jback">${esc(t('back'))}</button>` : '';
+    if (!J.newForm) {
+      body += backBtn + `<h3 style="margin:0 4px 4px;font-size:19px">${esc(g.name)}</h3><p class="muted small" style="margin:0 4px 12px">${esc(t('pickName'))}</p><div class="list">` +
         g.members.map((m, i) => m.name ? `<div class="li"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b></span>${m.uid ? `<small class="muted">${esc(t('taken'))}</small>` : `<button class="btn ghost" style="width:auto;padding:8px 14px;font-size:14px" data-act="claim" data-p="${i + 1}">${esc(t('itsMe'))}</button>`}</div>` : '').join('') +
         `</div><button class="btn line" data-act="jnew">${esc(t('notInList'))}</button>`;
     } else {
       body += `<button class="back" data-act="jback">${esc(t('back'))}</button><div class="card"><h3 style="color:var(--ink);font-size:18px">${esc(g.name)}</h3><form class="form" id="joinf"><input class="inp" name="n" maxlength="60" required placeholder="${esc(t('yourName'))}" value="${esc(S.user.name || '')}"><button class="btn" type="submit">${esc(t('send'))}</button></form><p class="muted small">${esc(t('joinNote'))}</p></div>`;
     }
   }
-  return head + `<div class="wrap" style="margin-top:-26px">${body}${foot()}</div>`;
+  return head + `<div class="wrap">${body}${foot()}</div>`;
 }
 
 function vHome(g) {
@@ -381,9 +388,16 @@ function vHome(g) {
   } else mine = `<div class="card mine muted">${esc(t('notInGroup'))}</div>`;
   const prog = `<div class="card prog"><h3>${esc(t('groupProg'))}</h3><div class="row"><span class="num">${done}<small> / ${tot}</small></span><span class="muted small">${done >= tot ? '' : esc(t('left', tot - done))}</span></div><div class="bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>${done >= tot ? `<div class="small" style="color:var(--acc);font-weight:600">${esc(t('allDone'))}</div>` : ''}</div>`;
   const note = g.note.trim() ? `<div class="card note"><h3>${esc(t('note'))}</h3><p>${esc(g.note)}</p></div>` : '';
+  const mineG = (S.groups || []).filter(x => myPos(x));
+  const chips = mineG.length > 1 ? `<div class="gchips">${mineG.map(x => `<button data-act="pickg" data-g="${esc(x.id)}" class="${x.id === g.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  const pg = S.me.pending && S.groups.find(x => x.id === S.me.pending.gid);
+  const pend = pg ? `<div class="card excbox" style="margin-top:0">${esc(t('pendingShort', pg.name))} <button class="link" style="padding:4px" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>` : '';
+  const miss = p && h - 1 >= g.baseH - 50 && !isDone(h - 1, p) && !excOf(h - 1, p) && [...S.marks.values()].some(m => m.h === h - 1)
+    ? `<div class="card next"><span class="chip">${juzOf(p, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('prevMiss', juzOf(p, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}">${esc(t('mark'))}</button></div>` : '';
+  const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].map(k => { const hh = h + k, d = isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
   const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
   const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
-  return sky('big', top) + `<div class="wrap">${mine}${prog}${note}${next}${wa}</div>`;
+  return sky('big', chips + top) + `<div class="wrap">${pend}${mine}${miss}${prog}${note}${ahead}${wa}</div>`;
 }
 
 function vGroup(g) {
@@ -399,7 +413,7 @@ function vGroup(g) {
   }).join('');
   const top = `<h2>${esc(t('tGroup'))}</h2><div class="sub">${done} / ${cntNamed(g) || 30}</div>`;
   return sky('small', top) + `<div class="wrap">
-    <div class="hnav"><button data-act="hprev" aria-label="‹">‹</button><div><b>${esc(t('hatmN', h))}</b><small class="muted">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}${h === ch ? ' · ' + esc(t('current')) : ''}</small></div><button data-act="hnext" aria-label="›" ${h >= ch + 1 ? 'disabled' : ''}>›</button></div>
+    <div class="hnav"><button data-act="hprev" aria-label="‹">‹</button><div><b>${esc(t('hatmN', h))}</b><small class="muted">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}${h === ch ? ' · ' + esc(t('current')) : ''}</small></div><button data-act="hnext" aria-label="›" ${h >= ch + 4 ? 'disabled' : ''}>›</button></div>
     <div class="seg"><button data-act="flt" data-v="0" class="${S.onlyLeft ? '' : 'on'}">${esc(t('all'))}</button><button data-act="flt" data-v="1" class="${S.onlyLeft ? 'on' : ''}">${esc(t('notYet'))} · ${(cntNamed(g) || 30) - done}</button></div>
     <div class="list">${rows || `<div class="empty">${esc(t('nobodyLeft'))}</div>`}</div>
     ${adm ? `<p class="muted small center">${esc(t('tapHint'))}</p>` : ''}
@@ -479,6 +493,7 @@ const A = {
     const g = curGroup(), mine = (S.groups || []).filter(x => myPos(x));
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(S.user.name || t('acc'))}</h3><p class="muted small" style="margin:0 0 16px">${esc(S.user.email || '')}${S.be.mode === 'demo' ? ' · demo' : ''}</p>
       ${mine.length > 1 ? `<label class="f">${esc(t('myGroups'))}</label><div class="list" style="margin-top:10px">${mine.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b></span>${x.id === g?.id ? '<span class="tag a">✓</span>' : ''}</button>`).join('')}</div>` : ''}
+      <button class="btn ghost" style="margin-bottom:14px" data-act="joinmore">＋ ${esc(t('joinMore'))}</button>
       <label class="f">${esc(t('lang'))}</label><div style="margin:10px 0 16px">${langRow()}</div>
       ${standalone() ? '' : `<button class="btn ghost" data-act="instshow">${esc(t('instAcc'))}</button>`}<button class="btn line" data-act="logout">${esc(t('logout'))}</button>${foot()}`);
   },
@@ -486,12 +501,14 @@ const A = {
   async logout() { sclose(); await S.be.logout(); },
   tab(el) { S.tab = el.dataset.t; S.viewH = null; render(); window.scrollTo(0, 0); },
   // присоединение
-  jq(el) { S.join = { step: S.groups.length === 1 ? 'names' : 'groups', mode: el.dataset.m, gid: S.groups.length === 1 ? S.groups[0].id : null }; S.declined = null; render(); },
-  jg(el) { S.join.gid = el.dataset.g; S.join.step = 'names'; render(); },
+  jg(el) { S.join = { gid: el.dataset.g }; S.declined = null; render(); window.scrollTo(0, 0); },
   jnew() { S.join.newForm = true; render(); },
-  jback() { const J = S.join; if (J.newForm && J.mode === 'in') J.newForm = false; else if (J.step === 'names' && S.groups.length > 1) J.step = 'groups'; else S.join = { step: 'q' }; render(); },
+  jback() { const J = S.join; if (J.newForm) J.newForm = false; else S.join = {}; render(); },
+  jcancel() { S.joinMore = false; S.join = {}; render(); },
+  joinmore() { sclose(); S.joinMore = true; S.join = {}; render(); window.scrollTo(0, 0); },
+  async markh(el) { const g = curGroup(), p = myPos(g), h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), S.user.uid); } catch (e) { fail(e); } },
   async claim(el) { const g = S.groups.find(x => x.id === S.join.gid), p = +el.dataset.p; await sendReq(g, g.members[p - 1].name, p); },
-  async cancelreq() { const p = S.me.pending; try { await S.be.delRequest(p.gid, S.user.uid); } catch { } S.me.pending = null; await S.be.saveMe(S.user.uid, { pending: null }).catch(() => { }); S.join = { step: 'q' }; render(); },
+  async cancelreq() { const p = S.me.pending; try { await S.be.delRequest(p.gid, S.user.uid); } catch { } S.me.pending = null; await S.be.saveMe(S.user.uid, { pending: null }).catch(() => { }); S.join = {}; render(); },
   // отметки
   async read() { const g = curGroup(), p = myPos(g), h = curH(g); try { await S.be.setMark(g.id, h, p, true, S.user.uid); if (excOf(h, p)) await S.be.setExcuse(g.id, h, p, S.user.uid, null); toast(t('doneMsg')); } catch (e) { fail(e); } },
   async unread() { const g = curGroup(); try { await S.be.setMark(g.id, curH(g), myPos(g), false); } catch (e) { fail(e); } },
@@ -500,7 +517,7 @@ const A = {
   async unexc() { const g = curGroup(); try { await S.be.setExcuse(g.id, curH(g), myPos(g), S.user.uid, null); } catch (e) { fail(e); } },
   async tog(el) { const g = curGroup(), p = +el.dataset.p, h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), g.members[p - 1].uid); } catch (e) { fail(e); } },
   hprev() { const g = curGroup(); S.viewH = (S.viewH ?? curH(g)) - 1; render(); },
-  hnext() { const g = curGroup(); S.viewH = Math.min(curH(g) + 1, (S.viewH ?? curH(g)) + 1); render(); },
+  hnext() { const g = curGroup(); S.viewH = Math.min(curH(g) + 4, (S.viewH ?? curH(g)) + 1); render(); },
   flt(el) { S.onlyLeft = el.dataset.v === '1'; render(); },
   yprev() { S.year--; render(); }, ynext() { S.year++; render(); },
   // админ
@@ -545,7 +562,7 @@ const A = {
 async function sendReq(g, name, p) {
   try {
     await S.be.sendRequest(g.id, S.user.uid, { name: String(name).slice(0, 60), p: p || 0, email: S.user.email || '', at: Date.now() });
-    S.me.pending = { gid: g.id }; await S.be.saveMe(S.user.uid, { pending: S.me.pending }); render();
+    S.me.pending = { gid: g.id }; await S.be.saveMe(S.user.uid, { pending: S.me.pending }); S.joinMore = false; S.join = {}; render();
   } catch (e) { fail(e); }
 }
 async function place(g, r, p) {
