@@ -275,12 +275,12 @@ async function init() {
 const ART = `<svg class="art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g fill="#fff">${[[30, 18, 1.2], [70, 40, .8], [112, 12, 1], [160, 30, .7], [210, 10, 1.1], [250, 38, .8], [300, 20, 1], [344, 44, .7], [372, 14, 1.2], [140, 52, .6], [230, 58, .6], [52, 62, .6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>
 <path d="M336 22a14 14 0 1 0 12 22 11 11 0 1 1-12-22z" fill="#f3dcae"/>
-<path d="M0 92 46 66 78 82 120 54 170 86 214 60 262 84 300 64 352 88 400 70V120H0z" fill="#263667" opacity=".75"/>
-<path d="M0 104 60 86 110 100 160 84 220 102 280 88 340 104 400 92V120H0z" fill="#34488a" opacity=".85"/>
-<g fill="#f4f5f9"><path d="M0 112q100-10 200 0t200 0V120H0z"/></g>
-<g fill="#162045"><rect x="64" y="92" width="5" height="18" rx="1"/><path d="M66.5 84l3 8h-6z"/><path d="M76 110v-9a12 12 0 0 1 24 0v9z"/><path d="M88 84v5" stroke="#162045" stroke-width="1.5"/><circle cx="88" cy="83" r="1.6"/></g>
+<path d="M0 92 46 66 78 82 120 54 170 86 214 60 262 84 300 64 352 88 400 70V120H0z" fill="#30343e" opacity=".75"/>
+<path d="M0 104 60 86 110 100 160 84 220 102 280 88 340 104 400 92V120H0z" fill="#3b404c" opacity=".85"/>
+<g fill="#f4f4f5"><path d="M0 112q100-10 200 0t200 0V120H0z"/></g>
+<g fill="#1b1e24"><rect x="64" y="92" width="5" height="18" rx="1"/><path d="M66.5 84l3 8h-6z"/><path d="M76 110v-9a12 12 0 0 1 24 0v9z"/><path d="M88 84v5" stroke="#1b1e24" stroke-width="1.5"/><circle cx="88" cy="83" r="1.6"/></g>
 </svg>`;
-const LOGO = `<i><svg viewBox="0 0 26 26"><path d="M13 1.5l3.2 3.9 5-.7-.7 5 3.9 3.3-3.9 3.2.7 5-5-.7L13 24.5l-3.2-3.9-5 .7.7-5L1.6 13l3.9-3.3-.7-5 5 .7z" fill="#d9a752"/><path d="M9 10.2c1.4-.4 2.8-.3 4 .5 1.2-.8 2.6-.9 4-.5v6.6c-1.4-.4-2.8-.3-4 .5-1.2-.8-2.6-.9-4-.5z" fill="none" stroke="#121a33" stroke-width="1.3" stroke-linejoin="round"/></svg></i>`;
+const LOGO = `<i><svg viewBox="0 0 26 26"><path d="M13 1.5l3.2 3.9 5-.7-.7 5 3.9 3.3-3.9 3.2.7 5-5-.7L13 24.5l-3.2-3.9-5 .7.7-5L1.6 13l3.9-3.3-.7-5 5 .7z" fill="#d9a752"/><path d="M9 10.2c1.4-.4 2.8-.3 4 .5 1.2-.8 2.6-.9 4-.5v6.6c-1.4-.4-2.8-.3-4 .5-1.2-.8-2.6-.9-4-.5z" fill="none" stroke="#15171c" stroke-width="1.3" stroke-linejoin="round"/></svg></i>`;
 const CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const WA = '<svg viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.4c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.3 3.3 0 0 0-1 2.5 5.8 5.8 0 0 0 1.2 3 13 13 0 0 0 5 4.4c1.9.8 2.6.9 3.5.7a3 3 0 0 0 2-1.4 2.4 2.4 0 0 0 .2-1.4c-.1-.1-.3-.2-.7-.4z"/></svg>';
 const TI = {
