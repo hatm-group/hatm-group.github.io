@@ -1,8 +1,8 @@
 :root{
-  --bg:#f6f1ee; --card:#fff; --ink:#2a1e2b; --mut:#857784; --line:#ece3e3;
-  --acc:#8c3b5e; --acc2:#a9587a; --soft:#f4e8ec; --gold:#d9a752; --gold2:#f3dcae;
-  --n1:#21152f; --n2:#3c2046; --n3:#6a3456;
-  --r:20px; --sh:0 1px 2px rgba(42,30,43,.05),0 6px 20px rgba(42,30,43,.06);
+  --bg:#f4f5f9; --card:#fff; --ink:#1c2233; --mut:#737a8c; --line:#e4e7ef;
+  --acc:#3b56a8; --acc2:#5a74c4; --soft:#e8ecf7; --gold:#d9a752; --gold2:#f3dcae;
+  --n1:#121a33; --n2:#1f2c57; --n3:#3a4d86;
+  --r:20px; --sh:0 1px 2px rgba(28,34,51,.05),0 6px 20px rgba(28,34,51,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -12,8 +12,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 a{color:var(--acc)}
 #app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
 @media(min-width:760px){
-  body{background:linear-gradient(180deg,#ebe1e1,#f6f1ee 60%)}
-  #app{margin:28px auto;min-height:calc(100vh - 56px);background:var(--bg);border-radius:28px;box-shadow:0 20px 60px rgba(33,21,47,.14);overflow:hidden}
+  body{background:linear-gradient(180deg,#e3e7f0,#f4f5f9 60%)}
+  #app{margin:28px auto;min-height:calc(100vh - 56px);background:var(--bg);border-radius:28px;box-shadow:0 20px 60px rgba(18,26,51,.14);overflow:hidden}
   .tabs{border-radius:0 0 28px 28px}
 }
 
@@ -81,7 +81,7 @@ a{color:var(--acc)}
 .next .chip{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--acc);font-weight:700;display:grid;place-items:center;flex:none}
 
 /* lists */
-.seg{display:flex;background:#ece4e4;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg{display:flex;background:#e6e9f1;border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:8px 6px;border-radius:10px;font-size:14px;color:var(--mut);font-weight:500}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .hnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:8px}
@@ -96,9 +96,9 @@ a{color:var(--acc)}
 .li .nm{flex:1;min-width:0}
 .li .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .nm small{color:var(--mut);font-size:13px}
-.li.me{background:#fbf5f7}
+.li.me{background:#f3f5fb}
 .li .j{font-size:13px;color:var(--acc);background:var(--soft);padding:3px 9px;border-radius:99px;flex:none;font-weight:500}
-.st{width:28px;height:28px;border-radius:50%;border:2px solid #ddd2d4;flex:none;display:grid;place-items:center}
+.st{width:28px;height:28px;border-radius:50%;border:2px solid #d3d8e4;flex:none;display:grid;place-items:center}
 .st.ok{background:var(--acc);border-color:var(--acc)}
 .st.ok svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none}
 .st.x{border-color:#e3d6c6;background:#f6efe6;color:#9a8a7c;font-size:13px;font-weight:700}
@@ -150,13 +150,13 @@ label.f{font-size:13.5px;color:var(--mut);display:block;margin:4px 0 -4px 2px}
 .tabs .dot{position:absolute;top:2px;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:99px;background:var(--gold);color:var(--n1);font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 
 /* sheet */
-#sheet{position:fixed;inset:0;z-index:20;background:rgba(25,15,30,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(12,18,36,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 #sheet[hidden]{display:none}
 .sh{background:var(--bg);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 @media(min-width:760px){#sheet{align-items:center}.sh{border-radius:24px;max-height:80vh}}
-.sh .grip{width:40px;height:5px;border-radius:9px;background:#d9cfd2;margin:0 auto 12px}
+.sh .grip{width:40px;height:5px;border-radius:9px;background:#cfd4e0;margin:0 auto 12px}
 .sh h3{margin:0 0 6px;font-size:19px}
-.sh .x{float:right;width:34px;height:34px;border-radius:50%;background:#ebe2e3;font-size:18px;color:var(--mut)}
+.sh .x{float:right;width:34px;height:34px;border-radius:50%;background:#e5e8f0;font-size:18px;color:var(--mut)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 .langs{display:flex;gap:8px}

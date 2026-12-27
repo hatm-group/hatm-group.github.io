@@ -53,7 +53,10 @@ ru: {
   contact: 'Пожелания, идеи или ошибки в приложении? Пожалуйста, свяжитесь по номеру или на email.',
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
-  loading: 'Загрузка…'
+  loading: 'Загрузка…',
+  instT: 'Пользуйся как приложением', instIos: 'Нажми «Поделиться» внизу Safari, затем «На экран „Домой“». Иконка «Хатм» появится на телефоне.',
+  instAnd: 'Добавь сайт на главный экран — он будет открываться как обычное приложение.', instBtn: 'Добавить на главный экран',
+  instMenu: 'В меню браузера ⋮ выбери «Добавить на главный экран» или «Установить приложение».', ok: 'Понятно', instAcc: 'Установить на телефон'
 },
 ky: {
   app: 'Хатм', tagline: 'Биздин жалпы Куран хатмыбыз', lang: 'Тил',
@@ -97,61 +100,23 @@ ky: {
   contact: 'Тиркеме боюнча каалоо, идея же ката барбы? Номерге же email аркылуу байланышыңыз.',
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
-  loading: 'Жүктөлүүдө…'
-},
-tr: {
-  app: 'Hatim', tagline: 'Ortak Kur\'an hatmimiz', lang: 'Dil',
-  how1: 'Her birimiz bir dönemde bir cüz okuruz: 1–10, 11–20 ve 21\'inden ay sonuna kadar.',
-  how2: 'Okudun mu — tek bir düğmeye bas. Gruba yazmaya ve tablo tutmaya gerek yok.',
-  how3: 'Her dönem cüzler bir kayar. 30 cüz okununca — hatim ve dua.',
-  google: 'Google ile giriş', email: 'E-posta', pass: 'Şifre (en az 6 karakter)', name: 'Ad soyad',
-  login: 'Giriş yap', register: 'Kayıt ol', toReg: 'Hesabın yok mu? Kayıt ol', toLogin: 'Hesabın var mı? Giriş yap',
-  forgot: 'Şifreni mi unuttun?', resetSent: 'Şifre sıfırlama e-postası gönderildi', or: 'veya',
-  demoNote: 'Demo modu: veriler sadece bu cihazda saklanır. Uygulamaya şu gözle bak:',
-  dMember: 'Katılımcı', dAdmin: 'Yönetici', dNew: 'Yeni gelen',
-  q: 'Zaten bir gruptasın mı, yoksa katılmak mı istiyorsun?', inGroup: 'Zaten gruptayım', inGroupS: 'Listede adımı bulacağım',
-  join: 'Katılmak istiyorum', joinS: 'Yöneticiye istek göndereceğim', back: '‹ Geri',
-  pickGroup: 'Grubunu seç', pickName: 'Adını bul', itsMe: 'Bu benim', taken: 'giriş yaptı', notInList: 'Listede yokum',
-  yourName: 'Adın ve soyadın', send: 'İstek gönder', joinNote: 'Grup yöneticisi isteğini alıp seni listeye ekleyecek.',
-  pendingT: 'İstek gönderildi', pending: '«{0}» grubunun yöneticisinin onayını bekliyoruz. Uygulamayı kapatabilirsin — onaydan sonra grubun burada açılacak.',
-  cancelReq: 'İsteği iptal et', declined: '«{0}» grubuna isteğin kabul edilmedi. Tekrar seçebilir ya da yöneticiye yazabilirsin.', noGroups: 'Henüz grup yok.',
-  hatmN: '{0}. hatim', daysLeft: 'Kalan gün: {0}', lastDay: 'Bugün son gün', yourJuz: 'Bu hatimdeki cüzün',
-  juz: '{0}. cüz', juzW: 'cüz',
-  read: 'Okudum', doneMsg: 'Maşallah! Cüz işaretlendi', undo: 'İşareti kaldır', cant: 'Bu sefer okuyamıyorum',
-  cantT: 'Okuyamıyorum', cantNote: 'Bunu sadece yöneticiler görür — senin yerine okuyacak birini bulurlar.',
-  rHaid: 'Hayız', rIll: 'Hastalık', rOther: 'Başka sebep', cantSet: 'İşaretledin: «{0}». Yöneticiler yerine birini bulacak.', removeExc: 'Kaldır — yine de okuyacağım',
-  notInGroup: 'Bu grubun listesinde yoksun.',
-  groupProg: 'Grupta okunan', left: 'Kalan: {0}', allDone: '30 cüzün hepsi okundu — hatim tamamlandı!',
-  next: 'Sonraki cüzün', from: '{0} itibaren', waGroup: 'Grubun WhatsApp sohbeti', note: 'Duyuru',
-  tHome: 'Ana sayfa', tGroup: 'Grup', tStats: 'Sonuçlar', tAdmin: 'Yönetim',
-  all: 'Hepsi', notYet: 'Okumayanlar', you: 'sen', needSub: 'yerine biri lazım', tapHint: 'İşaret koymak veya kaldırmak için isme dokun.',
-  current: 'şu anki', nobodyLeft: 'Herkes okudu!',
-  myRes: '{0} sonuçlarım', juzRead: 'cüz okundu', hatmsWith: 'hatme katıldım', grpRes: 'Grup · {0}',
-  hatmsDone: 'hatim tamamlandı', totalJuz: 'cüz okundu', byHatm: 'Hatimlere göre', noData: 'Bu yıl için veri yok.',
-  reqs: 'İstekler', approve: 'Kabul et', decline: 'Reddet', saysIs: '«{0}. sıradaki benim» diyor', newbie: 'yeni',
-  pickSlot: '{0} hangi sıraya konsun?', free: 'boş', replaces: 'yerine: {0}', approved: 'Kabul edildi',
-  copyT: 'WhatsApp için liste', copyCur: 'Şu anki hatim (işaretlerle)', copyNext: 'Sonraki hatim', copy: 'Kopyala', sendWa: 'WhatsApp\'a gönder', copied: 'Kopyalandı',
-  listHead: '{0}\n{1}. hatim · {2} — {3}', listFoot: 'Okuyunca uygulamada işaretle 🤍',
-  members: 'Katılımcılar', inApp: 'uygulamada', notInApp: 'henüz girmedi', admin: 'yönetici',
-  save: 'Kaydet', cancel: 'İptal', unlink: 'Hesap bağlantısını kaldır', clear: 'Yeri boşalt', makeAdm: 'Yönetici yap', unAdm: 'Yöneticilikten çıkar',
-  settings: 'Grup ayarları', gName: 'Grup adı', gWa: 'WhatsApp sohbet bağlantısı', gNote: 'Duyuru (herkes ana sayfada görür)',
-  gH: 'Şu anki hatim numarası', gHnote: 'Sadece numara karıştıysa değiştir.', saved: 'Kaydedildi',
-  allGroups: 'Tüm gruplar', newGroup: 'Yeni grup', create: 'Oluştur', del: 'Grubu sil', delQ: '«{0}» grubu tüm işaretleriyle silinsin mi? Geri alınamaz.',
-  open: 'Aç', acc: 'Hesap', myGroups: 'Grup', logout: 'Çıkış',
-  contact: 'Uygulamayla ilgili istek, fikir ya da hata mı var? Lütfen telefon veya e-posta ile ulaşın.',
-  err: 'Bir şeyler ters gitti. Tekrar dene.', errLogin: 'E-posta veya şifre yanlış', errExists: 'Bu e-posta zaten kayıtlı',
-  errWeak: 'Şifre en az 6 karakter olmalı', errEmail: 'E-postayı kontrol et', errName: 'Adını yaz', errUrl: 'Bağlantı https:// ile başlamalı',
-  loading: 'Yükleniyor…'
+  loading: 'Жүктөлүүдө…',
+  instT: 'Тиркеме катары колдон', instIos: 'Safari\'дин ылдый жагындагы «Бөлүшүү» баскычын, андан кийин «Башкы экранга» дегенди бас. «Хатм» иконкасы телефонуңда пайда болот.',
+  instAnd: 'Сайтты башкы экранга кош — ал кадимки тиркемедей ачылат.', instBtn: 'Башкы экранга кошуу',
+  instMenu: 'Браузердин ⋮ менюсунан «Башкы экранга кошуу» же «Тиркемени орнотуу» дегенди танда.', ok: 'Түшүндүм', instAcc: 'Телефонго орнотуу'
 }};
-let L = LS.get('lang', null) || ((navigator.language || '').startsWith('tr') ? 'tr' : (navigator.language || '').startsWith('ky') ? 'ky' : 'ru');
+let L = LS.get('lang', null);
+const LANG_SET = !!L;
+if (!['ru', 'ky'].includes(L)) L = (navigator.language || '').startsWith('ky') ? 'ky' : 'ru';
 const t = (k, ...a) => { let s = I[L][k] ?? I.ru[k] ?? k; a.forEach((x, i) => { s = s.split('{' + i + '}').join(x); }); return s; };
 
 /* ---------- даты и ротация ---------- */
 const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-const loc = () => ({ ru: 'ru-RU', ky: 'ky-KG', tr: 'tr-TR' })[L];
-const fmt = d => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', '');
+const loc = () => ({ ru: 'ru-RU', ky: 'ky-KG' })[L];
+const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], MONK = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const fmt = d => `${d.getDate()} ${(L === 'ky' ? MONK : MON)[d.getMonth()]}`;
 const perIdx = d => (d.getFullYear() * 12 + d.getMonth()) * 3 + (d.getDate() <= 10 ? 0 : d.getDate() <= 20 ? 1 : 2);
 const perStart = pi => { const m = Math.floor(pi / 3); return new Date(Math.floor(m / 12), m % 12, [1, 11, 21][pi % 3]); };
 const perEnd = pi => { const m = Math.floor(pi / 3), y = Math.floor(m / 12), mo = m % 12, s = pi % 3; return s < 2 ? new Date(y, mo, s ? 20 : 10) : new Date(y, mo + 1, 0); };
@@ -255,7 +220,7 @@ async function firebaseBE(conf) {
 }
 
 /* ---------- состояние ---------- */
-const S = { be: null, user: null, ready: false, groups: null, gid: LS.get('gid', null), marks: new Map(), exc: new Map(), reqs: [], key: undefined,
+const S = { langSet: LANG_SET, be: null, user: null, ready: false, groups: null, gid: LS.get('gid', null), marks: new Map(), exc: new Map(), reqs: [], key: undefined,
   tab: 'home', viewH: null, onlyLeft: false, year: new Date().getFullYear(), me: {}, auth: 'login', join: { step: 'q' }, err: '' };
 const isDev = () => !!S.user && (S.be?.mode === 'demo' || S.user.verified) && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isAdm = g => !!g && !!S.user && (isDev() || g.admins.includes(S.user.uid));
@@ -310,12 +275,12 @@ async function init() {
 const ART = `<svg class="art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g fill="#fff">${[[30, 18, 1.2], [70, 40, .8], [112, 12, 1], [160, 30, .7], [210, 10, 1.1], [250, 38, .8], [300, 20, 1], [344, 44, .7], [372, 14, 1.2], [140, 52, .6], [230, 58, .6], [52, 62, .6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>
 <path d="M336 22a14 14 0 1 0 12 22 11 11 0 1 1-12-22z" fill="#f3dcae"/>
-<path d="M0 92 46 66 78 82 120 54 170 86 214 60 262 84 300 64 352 88 400 70V120H0z" fill="#5b2b52" opacity=".75"/>
-<path d="M0 104 60 86 110 100 160 84 220 102 280 88 340 104 400 92V120H0z" fill="#7a3a5e" opacity=".85"/>
-<g fill="#f6f1ee"><path d="M0 112q100-10 200 0t200 0V120H0z"/></g>
-<g fill="#3d1d3f"><rect x="64" y="92" width="5" height="18" rx="1"/><path d="M66.5 84l3 8h-6z"/><path d="M76 110v-9a12 12 0 0 1 24 0v9z"/><path d="M88 84v5" stroke="#3d1d3f" stroke-width="1.5"/><circle cx="88" cy="83" r="1.6"/></g>
+<path d="M0 92 46 66 78 82 120 54 170 86 214 60 262 84 300 64 352 88 400 70V120H0z" fill="#263667" opacity=".75"/>
+<path d="M0 104 60 86 110 100 160 84 220 102 280 88 340 104 400 92V120H0z" fill="#34488a" opacity=".85"/>
+<g fill="#f4f5f9"><path d="M0 112q100-10 200 0t200 0V120H0z"/></g>
+<g fill="#162045"><rect x="64" y="92" width="5" height="18" rx="1"/><path d="M66.5 84l3 8h-6z"/><path d="M76 110v-9a12 12 0 0 1 24 0v9z"/><path d="M88 84v5" stroke="#162045" stroke-width="1.5"/><circle cx="88" cy="83" r="1.6"/></g>
 </svg>`;
-const LOGO = `<i><svg viewBox="0 0 26 26"><path d="M13 1.5l3.2 3.9 5-.7-.7 5 3.9 3.3-3.9 3.2.7 5-5-.7L13 24.5l-3.2-3.9-5 .7.7-5L1.6 13l3.9-3.3-.7-5 5 .7z" fill="#d9a752"/><path d="M9 10.2c1.4-.4 2.8-.3 4 .5 1.2-.8 2.6-.9 4-.5v6.6c-1.4-.4-2.8-.3-4 .5-1.2-.8-2.6-.9-4-.5z" fill="none" stroke="#21152f" stroke-width="1.3" stroke-linejoin="round"/></svg></i>`;
+const LOGO = `<i><svg viewBox="0 0 26 26"><path d="M13 1.5l3.2 3.9 5-.7-.7 5 3.9 3.3-3.9 3.2.7 5-5-.7L13 24.5l-3.2-3.9-5 .7.7-5L1.6 13l3.9-3.3-.7-5 5 .7z" fill="#d9a752"/><path d="M9 10.2c1.4-.4 2.8-.3 4 .5 1.2-.8 2.6-.9 4-.5v6.6c-1.4-.4-2.8-.3-4 .5-1.2-.8-2.6-.9-4-.5z" fill="none" stroke="#121a33" stroke-width="1.3" stroke-linejoin="round"/></svg></i>`;
 const CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const WA = '<svg viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.2 14.4c-.3-.1-1.7-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.3 3.3 0 0 0-1 2.5 5.8 5.8 0 0 0 1.2 3 13 13 0 0 0 5 4.4c1.9.8 2.6.9 3.5.7a3 3 0 0 0 2-1.4 2.4 2.4 0 0 0 .2-1.4c-.1-.1-.3-.2-.7-.4z"/></svg>';
 const TI = {
@@ -333,6 +298,7 @@ function sky(size, inner) {
 function render() {
   if (S.editing) return;
   const a = $('#app');
+  if (!S.langSet) { a.innerHTML = vLang(); return; }
   if (!S.ready || (S.user && S.groups === null)) { a.innerHTML = `<div class="spin">${esc(t('loading'))}</div>`; return; }
   if (!S.user) { a.innerHTML = vWelcome(); return; }
   const g = curGroup();
@@ -340,7 +306,11 @@ function render() {
   if (S.tab === 'admin' && !isAdm(g)) S.tab = 'home';
   a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
 }
-function langRow() { return `<div class="langs">${[['ru', 'RU'], ['ky', 'KG'], ['tr', 'TR']].map(([k, l]) => `<button data-act="lang" data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+function vLang() {
+  return `<header class="sky big"><div class="top"><div class="brand">${LOGO}<span>Хатм</span></div></div><h1>Тилди тандаңыз<br>Выберите язык</h1>${ART}</header>
+  <div class="wrap"><div class="card form"><button class="btn" data-act="pickl" data-l="ky">Кыргызча</button><button class="btn ghost" data-act="pickl" data-l="ru">Русский</button></div></div>`;
+}
+function langRow() { return `<div class="langs">${[['ru', 'Русский'], ['ky', 'Кыргызча']].map(([k, l]) => `<button data-act="lang" data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
 
 function vWelcome() {
   const reg = S.auth === 'reg';
@@ -492,6 +462,10 @@ async function copyText(s) {
 
 /* ---------- действия ---------- */
 const A = {
+  pickl(el) { L = el.dataset.l; LS.set('lang', L); S.langSet = true; document.documentElement.lang = L; render(); instLater(); },
+  inst() { if (S.bip) { S.bip.prompt(); S.bip.userChoice.finally(() => { S.bip = null; }); sclose(); } },
+  instok() { LS.set('instSeen', 1); sclose(); },
+  instshow() { sclose(); setTimeout(instSheet, 50); },
   lang(el) { L = el.dataset.l; LS.set('lang', L); document.documentElement.lang = L === 'ky' ? 'ky' : L; document.title = t('app'); if (!$('#sheet').hidden) A.acc(); render(); },
   demo(el) { S.be.demoAs(el.dataset.u); },
   async google() { try { S.err = ''; await S.be.google(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') fail(e); } },
@@ -506,7 +480,7 @@ const A = {
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(S.user.name || t('acc'))}</h3><p class="muted small" style="margin:0 0 16px">${esc(S.user.email || '')}${S.be.mode === 'demo' ? ' · demo' : ''}</p>
       ${mine.length > 1 ? `<label class="f">${esc(t('myGroups'))}</label><div class="list" style="margin-top:10px">${mine.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b></span>${x.id === g?.id ? '<span class="tag a">✓</span>' : ''}</button>`).join('')}</div>` : ''}
       <label class="f">${esc(t('lang'))}</label><div style="margin:10px 0 16px">${langRow()}</div>
-      <button class="btn line" data-act="logout">${esc(t('logout'))}</button>${foot()}`);
+      ${standalone() ? '' : `<button class="btn ghost" data-act="instshow">${esc(t('instAcc'))}</button>`}<button class="btn line" data-act="logout">${esc(t('logout'))}</button>${foot()}`);
   },
   close: sclose,
   async logout() { sclose(); await S.be.logout(); },
@@ -612,6 +586,14 @@ document.addEventListener('submit', async e => {
     try { const id = await S.be.createGroup({ name, wa: '', note: '', baseH: 1, baseDate: iso(today()), members: Array.from({ length: 30 }, () => ({ name: '', uid: null })), memberUids: [], admins: [S.user.uid], createdAt: Date.now() }); S.gid = id; LS.set('gid', id); } catch (x) { fail(x); }
   }
 });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.bip = e; });
+function instSheet() {
+  const how = isIos() ? `<p>${esc(t('instIos'))}</p>` : S.bip ? `<p>${esc(t('instAnd'))}</p><button class="btn" data-act="inst">${esc(t('instBtn'))}</button>` : `<p>${esc(t('instAnd'))}</p><p class="muted small">${esc(t('instMenu'))}</p>`;
+  sheet(`<button class="x" data-act="instok">✕</button><div style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><img src="icon-192.png" alt="" width="56" height="56" style="border-radius:14px"><h3 style="margin:0">${esc(t('instT'))}</h3></div>${how}<button class="btn ${isIos() || !S.bip ? '' : 'ghost'}" style="margin-top:8px" data-act="instok">${esc(t('ok'))}</button>`);
+}
+function instLater() { if (standalone() || LS.get('instSeen', 0)) return; setTimeout(() => { if ($('#sheet').hidden && !standalone()) instSheet(); }, 5000); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) sclose(); });
 document.documentElement.lang = L; document.title = t('app');
-render(); init();
+render(); init(); if (S.langSet) instLater();
