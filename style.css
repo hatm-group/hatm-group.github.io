@@ -168,3 +168,13 @@ label.f{font-size:13.5px;color:var(--mut);display:block;margin:4px 0 -4px 2px}
 .spin{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
 .foot{text-align:center;color:var(--mut);font-size:13px;padding:8px 20px 20px}
 .foot a{color:var(--mut)}
+
+/* language screen */
+.langscr{position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow:hidden;background:linear-gradient(180deg,var(--n1),var(--n2) 60%,var(--n3))}
+.langscr svg.art{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;pointer-events:none}
+.lbox{position:relative;width:100%;max-width:340px;background:var(--card);border-radius:26px;padding:28px 22px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.llogo{width:64px;height:64px;margin:-60px auto 10px;border-radius:20px;background:var(--n1);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.llogo i{width:40px;height:40px;display:block}.llogo svg{width:40px;height:40px}
+.lbox h1{margin:6px 0 2px;font-size:24px}
+.lbox p{margin:0 0 20px;color:var(--mut)}
+@media(min-width:760px){#app:has(.langscr){padding-bottom:0}.langscr{min-height:calc(100vh - 56px)}}

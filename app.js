@@ -307,8 +307,8 @@ function render() {
   a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
 }
 function vLang() {
-  return `<header class="sky big"><div class="top"><div class="brand">${LOGO}<span>Хатм</span></div></div><h1>Тилди тандаңыз<br>Выберите язык</h1>${ART}</header>
-  <div class="wrap"><div class="card form"><button class="btn" data-act="pickl" data-l="ky">Кыргызча</button><button class="btn ghost" data-act="pickl" data-l="ru">Русский</button></div></div>`;
+  return `<section class="langscr">${ART}<div class="lbox"><div class="llogo">${LOGO}</div><h1>Тилди тандаңыз</h1><p>Выберите язык</p>
+    <button class="btn" data-act="pickl" data-l="ky">Кыргызча</button><button class="btn ghost" data-act="pickl" data-l="ru">Русский</button></div></section>`;
 }
 function langRow() { return `<div class="langs">${[['ru', 'Русский'], ['ky', 'Кыргызча']].map(([k, l]) => `<button data-act="lang" data-l="${k}" class="${L === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
 
