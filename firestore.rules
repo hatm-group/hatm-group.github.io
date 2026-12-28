@@ -15,7 +15,8 @@ service cloud.firestore {
     function isMember(g) { return signedIn() && request.auth.uid in grp(g).get('memberUids', []); }
     function ownsSlot(g, p) {
       return p is int && p >= 1 && p <= grp(g).members.size()
-        && grp(g).members[p - 1].get('uid', '') == request.auth.uid;
+        && (grp(g).members[p - 1].get('uid', '') == request.auth.uid
+            || grp(g).members[p - 1].get('uid2', '') == request.auth.uid);
     }
 
     // Личные данные (отметка о поданной заявке) — только сам пользователь

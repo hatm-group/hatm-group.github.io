@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  halfQ: 'Вы читаете этот джуз вдвоём. Какая половина твоя?', half1: '1-я половина', half2: '2-я половина', halfOf: '{0} половина', partner: '{0}: {1}', pRead: 'прочитала ✓', pNot: 'ещё не отметила',
   slotN: 'Место №{0}', twoSlots: 'Ты читаешь {0} джуза в этом хатме',
   bulk: 'Вставить список имён', bulkS: 'Каждое имя с новой строки, по порядку (№1, №2, …). Можно скопировать столбец имён из Google-таблицы.',
   endQ: 'Когда примерно закончатся?', endHint: 'Примерная дата — потом можно изменить.', next2: 'Далее',
@@ -116,6 +117,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  halfQ: 'Бул параны экөөңөр окуйсуңар. Кайсы жарымы сеники?', half1: '1-жарымы', half2: '2-жарымы', halfOf: '{0}', partner: '{0}: {1}', pRead: 'окуду ✓', pNot: 'азырынча белгилей элек',
   slotN: '№{0} орун', twoSlots: 'Бул хатмда сен {0} пара окуйсуң',
   bulk: 'Аттардын тизмесин коюу', bulkS: 'Ар бир ат жаңы саптан, тартиби менен (№1, №2, …). Google-таблицадан аттар тилкесин көчүрсөң болот.',
   endQ: 'Болжол менен качан бүтөт?', endHint: 'Болжолдуу күн — кийин өзгөртсө болот.', next2: 'Андан ары',
@@ -160,7 +162,7 @@ const safeUrl = u => typeof u === 'string' && /^https:\/\/\S+$/.test(u.trim()) ?
 function normG(id, d) {
   d = d || {};
   const src = Array.isArray(d.members) ? d.members : [];
-  const members = Array.from({ length: 30 }, (_, i) => ({ name: typeof src[i]?.name === 'string' ? src[i].name : '', uid: typeof src[i]?.uid === 'string' ? src[i].uid : null }));
+  const members = Array.from({ length: 30 }, (_, i) => ({ name: typeof src[i]?.name === 'string' ? src[i].name : '', uid: typeof src[i]?.uid === 'string' ? src[i].uid : null, uid2: typeof src[i]?.uid2 === 'string' ? src[i].uid2 : null }));
   return { id, name: String(d.name || '—'), wa: String(d.wa || ''), note: String(d.note || ''), members,
     memberUids: Array.isArray(d.memberUids) ? d.memberUids : [], admins: Array.isArray(d.admins) ? d.admins : [],
     baseH: Number.isFinite(+d.baseH) ? Math.round(+d.baseH) : 1, baseDate: /^\d{4}-\d{2}-\d{2}$/.test(d.baseDate) ? d.baseDate : iso(today()) };
@@ -201,7 +203,7 @@ function demoBE() {
     updateGroup: async (id, d) => { Object.assign(D.groups[id], cl(d)); emit('groups'); },
     deleteGroup: async id => { delete D.groups[id]; emit('groups'); },
     watchMarks: (g, cb) => on('m:' + g, () => cb(new Map(Object.entries(cl(D.marks[g] || {}))))),
-    setMark: async (g, h, p, v, u) => { D.marks[g] = D.marks[g] || {}; if (v) D.marks[g][`h${h}_p${p}`] = { h, p, at: Date.now(), by: D.user?.uid, u: u || null }; else delete D.marks[g][`h${h}_p${p}`]; emit('m:' + g); },
+    setMark: async (g, h, p, v, u, half) => { const k = `h${h}_p${p}` + (half ? '_' + half : ''); D.marks[g] = D.marks[g] || {}; if (v) D.marks[g][k] = { h, p, half: half || 0, at: Date.now(), by: D.user?.uid, u: u || null }; else delete D.marks[g][k]; emit('m:' + g); },
     watchExcuses: (g, uid, cb) => on('x:' + g, () => cb(new Map(Object.entries(cl(D.exc[g] || {})).filter(([, x]) => !uid || x.u === uid)))),
     setExcuse: async (g, h, p, u, reason, extra) => { D.exc[g] = D.exc[g] || {}; if (reason) D.exc[g][`h${h}_p${p}`] = { h, p, u, reason, ...(extra || {}), at: Date.now() }; else delete D.exc[g][`h${h}_p${p}`]; emit('x:' + g); },
     watchRequests: (g, cb) => on('r:' + g, () => cb(Object.entries(D.reqs[g] || {}).map(([uid, r]) => ({ uid, ...cl(r) })))),
@@ -225,6 +227,7 @@ async function firebaseBE(conf) {
     onAuth: cb => A.onAuthStateChanged(auth, u => cb(U(u))),
     async google() {
       const p = new A.GoogleAuthProvider();
+      if (/[?&]r=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches) return A.signInWithRedirect(auth, p);
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) await A.signInWithRedirect(auth, p); else throw e; }
     },
@@ -239,7 +242,7 @@ async function firebaseBE(conf) {
     updateGroup: (id, d) => F.updateDoc(F.doc(db, 'groups', id), d),
     deleteGroup: id => F.deleteDoc(F.doc(db, 'groups', id)),
     watchMarks: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'marks'), s => cb(snapMap(s)), () => cb(new Map())),
-    setMark: (g, h, p, v, u) => { const r = F.doc(db, 'groups', g, 'marks', `h${h}_p${p}`); return v ? F.setDoc(r, { h, p, at: Date.now(), by: auth.currentUser.uid, u: u || null }) : F.deleteDoc(r); },
+    setMark: (g, h, p, v, u, half) => { const r = F.doc(db, 'groups', g, 'marks', `h${h}_p${p}` + (half ? '_' + half : '')); return v ? F.setDoc(r, { h, p, half: half || 0, at: Date.now(), by: auth.currentUser.uid, u: u || null }) : F.deleteDoc(r); },
     watchExcuses: (g, uid, cb) => { const c = F.collection(db, 'groups', g, 'excuses'); return F.onSnapshot(uid ? F.query(c, F.where('u', '==', uid)) : c, s => cb(snapMap(s)), () => cb(new Map())); },
     setExcuse: (g, h, p, u, reason, extra) => { const r = F.doc(db, 'groups', g, 'excuses', `h${h}_p${p}`); return reason ? F.setDoc(r, { h, p, u, reason, ...(extra || {}), at: Date.now() }) : F.deleteDoc(r); },
     watchRequests: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'requests'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), () => cb([])),
@@ -257,12 +260,17 @@ const S = { langSet: LANG_SET, be: null, user: null, ready: false, groups: null,
 const isDevMail = () => !!S.user && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isDev = () => !!S.user && (S.be?.mode === 'demo' || S.user.verified) && (CFG.devEmails || []).map(x => x.toLowerCase()).includes((S.user.email || '').toLowerCase());
 const isAdm = g => !!g && !!S.user && (isDev() || g.admins.includes(S.user.uid));
-const myPos = g => { if (!g || !S.user) return null; const i = g.members.findIndex(m => m.uid === S.user.uid); return i < 0 ? null : i + 1; };
-const mySlots = g => { if (!g || !S.user) return []; const r = []; g.members.forEach((m, i) => { if (m.uid === S.user.uid) r.push(i + 1); }); return r; };
+const myPos = g => { if (!g || !S.user) return null; const i = g.members.findIndex(m => m.uid === S.user.uid || m.uid2 === S.user.uid); return i < 0 ? null : i + 1; };
+const mySlots = g => { if (!g || !S.user) return []; const r = []; g.members.forEach((m, i) => { if (m.uid === S.user.uid || m.uid2 === S.user.uid) r.push(i + 1); }); return r; };
+const myHalf = (g, p) => { const m = g?.members[p - 1]; if (!m || !isSplit(m) || !S.user) return 0; return m.uid2 === S.user.uid ? 2 : m.uid === S.user.uid ? 1 : 0; };
 const normN = n => String(n || '').toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+const halfOf = el => +(el?.dataset?.half || el?.closest?.('[data-half]')?.dataset?.half || 0) || myHalf(curGroup(), pOf(el));
 const pOf = el => +(el?.dataset?.p || el?.closest?.('[data-p]')?.dataset?.p || 0) || S.actP || myPos(curGroup());
 const curGroup = () => (S.groups || []).find(g => g.id === S.gid) || null;
-const isDone = (h, p) => S.marks.has(`h${h}_p${p}`);
+const isDone = (h, p) => S.marks.has(`h${h}_p${p}`) || (S.marks.has(`h${h}_p${p}_1`) && S.marks.has(`h${h}_p${p}_2`));
+const isHalf = (h, p, k) => S.marks.has(`h${h}_p${p}`) || S.marks.has(`h${h}_p${p}_${k}`);
+const isSplit = m => !!m && /,/.test(m.name || '');
+const halfName = (m, k) => (String(m.name).split(',')[k - 1] || '').trim();
 const excOf = (h, p) => S.exc.get(`h${h}_p${p}`);
 const cntDone = (g, h) => g.members.reduce((n, m, i) => n + (m.name && isDone(h, i + 1) ? 1 : 0), 0);
 const cntNamed = g => g.members.filter(m => m.name).length;
@@ -393,7 +401,7 @@ function vJoin() {
     const backBtn = gs.length > 1 || more ? `<button class="back" data-act="jback">${esc(t('back'))}</button>` : '';
     if (!J.newForm) {
       body += backBtn + `<h3 style="margin:0 4px 4px;font-size:19px">${esc(g.name)}</h3><p class="muted small" style="margin:0 4px 12px">${esc(t('pickName'))}</p><div class="list">` +
-        g.members.map((m, i) => m.name ? `<div class="li"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b></span>${m.uid ? `<small class="muted">${esc(t('taken'))}</small>` : `<button class="btn ghost" style="width:auto;padding:8px 14px;font-size:14px" data-act="claim" data-p="${i + 1}">${esc(t('itsMe'))}</button>`}</div>` : '').join('') +
+        g.members.map((m, i) => m.name ? `<div class="li"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b></span>${(isSplit(m) ? m.uid && m.uid2 : m.uid) ? `<small class="muted">${esc(t('taken'))}</small>` : `<button class="btn ghost" style="width:auto;padding:8px 14px;font-size:14px" data-act="claim" data-p="${i + 1}">${esc(t('itsMe'))}</button>`}</div>` : '').join('') +
         `</div><button class="btn line" data-act="jnew">${esc(t('notInList'))}</button>`;
     } else {
       body += `<button class="back" data-act="jback">${esc(t('back'))}</button><div class="card"><h3 style="color:var(--ink);font-size:18px">${esc(g.name)}</h3><form class="form" id="joinf"><input class="inp" name="n" maxlength="60" required placeholder="${esc(t('yourName'))}" value="${esc(S.user.name || '')}"><button class="btn" type="submit">${esc(t('send'))}</button></form><p class="muted small">${esc(t('joinNote'))}</p></div>`;
@@ -407,9 +415,11 @@ function vHome(g) {
   const top = `<h1>${esc(t('hatmN', h))}</h1><div class="sub">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}</div><span class="pill${dl <= 2 ? ' gold' : ''}">${esc(dl === 1 ? t('lastDay') : t('daysLeft', dl))}</span>`;
   const slots = mySlots(g);
   const mineOne = p => {
-    const j = juzOf(p, h), d = isDone(h, p), x = !d && excOf(h, p);
-    return `<div class="card mine" data-p="${p}"><div class="lbl">${slots.length > 1 ? esc(t('slotN', p)) + ' · ' : ''}${esc(t('yourJuz'))}</div>
-      <div class="disc${d ? ' done' : x ? ' exc' : ''}"><div><b>${j}</b><small>${esc(t('juzW'))}</small></div>${d ? `<span class="ck">${CK}</span>` : ''}</div>
+    const hf = myHalf(g, p), m = g.members[p - 1], o = hf === 1 ? 2 : 1;
+    const j = juzOf(p, h), d = hf ? isHalf(h, p, hf) : isDone(h, p), x = !d && excOf(h, p);
+    const partner = hf ? `<div class="muted small" style="margin:-6px 0 12px">${esc(t('partner', halfName(m, o) || t(o === 1 ? 'half1' : 'half2'), isHalf(h, p, o) ? t('pRead') : t('pNot')))}</div>` : '';
+    return `<div class="card mine" data-p="${p}" data-half="${hf}"><div class="lbl">${slots.length > 1 ? esc(t('slotN', p)) + ' · ' : ''}${esc(t('yourJuz'))}${hf ? ' · ' + esc(t(hf === 1 ? 'half1' : 'half2')) : ''}</div>
+      <div class="disc${d ? ' done' : x ? ' exc' : ''}"><div><b>${j}</b><small>${hf ? esc(t(hf === 1 ? 'half1' : 'half2')) : esc(t('juzW'))}</small></div>${d ? `<span class="ck">${CK}</span>` : ''}</div>${partner}
       ${d ? `<button class="link" data-act="unread" data-p="${p}">${esc(t('undo'))}</button>`
         : x ? `<div class="excbox">${esc(t(REASONS[x.reason] || 'rOther'))}${x.end ? ' · ' + esc(t('untilD', fmt(parseD(x.end)))) : ''}${x.ok ? ' · ' + esc(t('canLater')) : ''}<br>${esc(x.ok ? t('willRead', fmt(parseD(x.end))) : t('cantSet', t(REASONS[x.reason] || 'rOther')))}${x.ok ? '' : `<br><button class="link" style="padding:6px 0" data-act="script" data-p="${p}">${esc(t('showScript'))}</button>`}</div><button class="btn" style="margin-top:12px" data-act="read" data-p="${p}">${esc(t('read'))}</button><button class="link" data-act="unexc" data-p="${p}">${esc(t('removeExc'))}</button>`
         : `<button class="btn" data-act="read" data-p="${p}">${CK.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;stroke-width:2.6;fill:none"')}${esc(t('read'))}</button><button class="link" data-act="cant" data-p="${p}">${esc(t('cant'))}</button>`}
@@ -424,8 +434,8 @@ function vHome(g) {
   const pg = S.me.pending && S.groups.find(x => x.id === S.me.pending.gid);
   const pend = pg ? `<div class="card excbox" style="margin-top:0">${esc(t('pendingShort', pg.name))} <button class="link" style="padding:4px" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>` : '';
   const anyPrev = [...S.marks.values()].some(m => m.h === h - 1);
-  const miss = slots.filter(q => anyPrev && !isDone(h - 1, q) && !excOf(h - 1, q)).map(q => `<div class="card next"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('prevMiss', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
-  const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, d = isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
+  const miss = slots.filter(q => anyPrev && !(myHalf(g, q) ? isHalf(h - 1, q, myHalf(g, q)) : isDone(h - 1, q)) && !excOf(h - 1, q)).map(q => `<div class="card next"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('prevMiss', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
+  const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, hf = myHalf(g, p), d = hf ? isHalf(hh, p, hf) : isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
   const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
   const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
   return sky('big', chips + top) + `<div class="wrap">${pend}${mine}${miss}${prog}${note}${ahead}${wa}</div>`;
@@ -437,7 +447,8 @@ function vGroup(g) {
     const p = i + 1; if (!m.name) return '';
     const d = isDone(h, p), x = !d && excOf(h, p);
     if (S.onlyLeft && d) return '';
-    const st = d ? `<span class="st ok">${CK}</span>` : x ? `<span class="st x" title="${esc(t(REASONS[x.reason] || 'rOther'))}">–</span>` : '<span class="st"></span>';
+    const hd = !d && isSplit(m) && (isHalf(h, p, 1) || isHalf(h, p, 2));
+    const st = d ? `<span class="st ok">${CK}</span>` : hd ? '<span class="st x" style="background:var(--gold2);border-color:var(--gold)">½</span>' : x ? `<span class="st x" title="${esc(t(REASONS[x.reason] || 'rOther'))}">–</span>` : '<span class="st"></span>';
     const sub = x && adm ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}${x.end ? ' · ' + esc(t('untilD', fmt(parseD(x.end)))) : ''} · ${esc(x.ok ? t('canLater') : t('needSub'))}</small>` : x ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}</small>` : '';
     const inner = `<span class="n">${p}</span><span class="nm"><b>${esc(m.name)}</b>${sub}</span>${mine.includes(p) ? `<span class="tag a">${esc(t('you'))}</span>` : ''}<span class="j">${juzOf(p, h)}</span>${st}`;
     return adm ? `<button class="li${mine.includes(p) ? ' me' : ''}" data-act="tog" data-p="${p}" data-h="${h}">${inner}</button>` : `<div class="li${mine.includes(p) ? ' me' : ''}">${inner}</div>`;
@@ -474,7 +485,7 @@ function vStats(g) {
 
 function vAdmin(g) {
   const h = curH(g);
-  const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', (r.ps && r.ps.length ? r.ps : [r.p]).join(', ')) + ' · ' + (g.members[r.p - 1]?.name || '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
+  const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', (r.ps && r.ps.length ? r.ps : [r.p]).join(', ')) + ' · ' + (g.members[r.p - 1]?.name || '') + (r.half ? ' · ' + t(r.half === 1 ? 'half1' : 'half2') : '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
   const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
   return sky('small', `<h2>${esc(t('tAdmin'))}</h2><div class="sub">${esc(t('hatmN', h))}</div>`) + `<div class="wrap">
     ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
@@ -540,12 +551,24 @@ const A = {
   jback() { const J = S.join; if (J.newForm) J.newForm = false; else S.join = {}; render(); },
   jcancel() { S.joinMore = false; S.join = {}; render(); },
   joinmore() { sclose(); S.joinMore = true; S.join = {}; render(); window.scrollTo(0, 0); },
-  async markh(el) { const g = curGroup(), p = pOf(el), h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), S.user.uid); } catch (e) { fail(e); } },
-  async claim(el) { const g = S.groups.find(x => x.id === S.join.gid), p = +el.dataset.p, nm = normN(g.members[p - 1].name); const ps = g.members.map((m, i) => !m.uid && normN(m.name) === nm ? i + 1 : 0).filter(Boolean); await sendReq(g, g.members[p - 1].name, p, ps); },
+  async markh(el) { const g = curGroup(), p = pOf(el), h = +el.dataset.h, hf = myHalf(g, p); try { await S.be.setMark(g.id, h, p, !(hf ? S.marks.has(`h${h}_p${p}_${hf}`) : isDone(h, p)), S.user.uid, hf); } catch (e) { fail(e); } },
+  async claim(el) {
+    const g = S.groups.find(x => x.id === S.join.gid), p = +el.dataset.p, m0 = g.members[p - 1], nm = normN(m0.name);
+    let half = +el.dataset.half || 0;
+    if (isSplit(m0) && !half) {
+      const opts = [1, 2].filter(k => !(k === 1 ? m0.uid : m0.uid2));
+      sheet(`<button class="x" data-act="close">✕</button><h3>${esc(m0.name)}</h3><p class="muted small">${esc(t('halfQ'))}</p><div class="form">${opts.map(k => `<button class="btn ghost" data-act="claim" data-p="${p}" data-half="${k}">${esc(t(k === 1 ? 'half1' : 'half2'))} — ${esc(halfName(m0, k))}</button>`).join('')}</div>`);
+      return;
+    }
+    if (!$('#sheet').hidden) sclose();
+    const free = m => half ? !(half === 1 ? m.uid : m.uid2) : !m.uid;
+    const ps = g.members.map((m, i) => free(m) && normN(m.name) === nm ? i + 1 : 0).filter(Boolean);
+    await sendReq(g, half ? halfName(m0, half) : m0.name, p, ps, half);
+  },
   async cancelreq() { const p = S.me.pending; try { await S.be.delRequest(p.gid, S.user.uid); } catch { } S.me.pending = null; await S.be.saveMe(S.user.uid, { pending: null }).catch(() => { }); S.join = {}; render(); },
   // отметки
-  async read(el) { const g = curGroup(), p = pOf(el), h = curH(g); try { await S.be.setMark(g.id, h, p, true, S.user.uid); if (excOf(h, p)) await S.be.setExcuse(g.id, h, p, S.user.uid, null); toast(t('doneMsg')); } catch (e) { fail(e); } },
-  async unread(el) { const g = curGroup(); try { await S.be.setMark(g.id, curH(g), pOf(el), false); } catch (e) { fail(e); } },
+  async read(el) { const g = curGroup(), p = pOf(el), h = curH(g); try { await S.be.setMark(g.id, h, p, true, S.user.uid, myHalf(g, p)); if (excOf(h, p)) await S.be.setExcuse(g.id, h, p, S.user.uid, null); toast(t('doneMsg')); } catch (e) { fail(e); } },
+  async unread(el) { const g = curGroup(), p = pOf(el); try { await S.be.setMark(g.id, curH(g), p, false, null, myHalf(g, p)); if (myHalf(g, p)) await S.be.setMark(g.id, curH(g), p, false); } catch (e) { fail(e); } },
   cant(el) { S.actP = pOf(el); sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('cantT'))}</h3><p class="muted small">${esc(t('cantNote'))}</p><div class="form" style="margin-top:12px">${Object.entries(REASONS).map(([k, l]) => `<button class="btn ghost" data-act="setexc" data-r="${k}">${esc(t(l))}</button>`).join('')}</div>`); },
   setexc(el) {
     const r = el.dataset.r, g = curGroup(), h = curH(g);
@@ -582,7 +605,7 @@ const A = {
   cplist() { copyText(S.listTxt || ''); },
   async appr(el) {
     const g = curGroup(), r = S.reqs.find(x => x.uid === el.dataset.u); if (!r) return;
-    const ps = (Array.isArray(r.ps) && r.ps.length ? r.ps : r.p ? [r.p] : []).filter(q => g.members[q - 1] && !g.members[q - 1].uid);
+    const ps = (Array.isArray(r.ps) && r.ps.length ? r.ps : r.p ? [r.p] : []).filter(q => g.members[q - 1] && !(r.half === 2 ? g.members[q - 1].uid2 : g.members[q - 1].uid));
     if (ps.length) return place(g, r, ps);
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('pickSlot', r.name))}</h3><div class="list" style="margin-top:12px">${g.members.map((m, i) => m.uid ? '' : `<button class="li" data-act="place" data-u="${esc(r.uid)}" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${m.name ? esc(t('replaces', m.name)) : esc(t('free'))}</b><small>${esc(t('juz', juzOf(i + 1, curH(g))))}</small></span>›</button>`).join('')}</div>`);
   },
@@ -593,12 +616,12 @@ const A = {
     S.editP = p;
     sheet(`<button class="x" data-act="close">✕</button><h3>№${p} · ${esc(t('juz', juzOf(p, curH(g))))}</h3><p class="muted small">${m.name ? esc(m.uid ? t('inApp') : t('notInApp')) : esc(t('free'))}</p>
       <form class="form" id="memf"><input class="inp" name="n" maxlength="60" value="${esc(m.name)}" placeholder="${esc(t('name'))}"><button class="btn" type="submit">${esc(t('save'))}</button></form>
-      ${m.uid ? `<button class="btn ghost" style="margin-top:8px" data-act="adm">${esc(t(isA ? 'unAdm' : 'makeAdm'))}</button><button class="btn line" data-act="unlink">${esc(t('unlink'))}</button>` : ''}
+      ${m.uid || m.uid2 ? `<button class="btn ghost" style="margin-top:8px" data-act="adm">${esc(t(isA ? 'unAdm' : 'makeAdm'))}</button><button class="btn line" data-act="unlink">${esc(t('unlink'))}</button>` : ''}
       ${m.name ? `<button class="btn line" style="margin-top:8px;color:#b23a48" data-act="clr">${esc(t('clear'))}</button>` : ''}`);
   },
   async adm() { const g = curGroup(), m = g.members[S.editP - 1]; const admins = g.admins.includes(m.uid) ? g.admins.filter(u => u !== m.uid) : [...g.admins, m.uid]; sclose(); await S.be.updateGroup(g.id, { admins }).catch(fail); },
-  async unlink() { const g = curGroup(), m = g.members[S.editP - 1], uid = m.uid; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: x.name, uid: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
-  async clr() { const g = curGroup(), uid = g.members[S.editP - 1].uid; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: '', uid: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
+  async unlink() { const g = curGroup(), m = g.members[S.editP - 1], uid = m.uid; const u2 = m.uid2; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: x.name, uid: null, uid2: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid && u !== u2), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
+  async clr() { const g = curGroup(), uid = g.members[S.editP - 1].uid; const members = g.members.map((x, i) => i === S.editP - 1 ? { name: '', uid: null, uid2: null } : x); sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => u !== uid), admins: g.admins.filter(u => u !== uid) }).catch(fail); },
   bulk() {
     const g = curGroup(); S.editing = true;
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('bulk'))}</h3><p class="muted small">${esc(t('bulkS'))}</p><form class="form" id="bulkf"><textarea class="inp" name="t" style="min-height:300px;font-size:15px">${esc(g.members.map(m => m.name).join('\n').replace(/\n+$/, ''))}</textarea><button class="btn" type="submit">${esc(t('save'))}</button></form>`);
@@ -632,15 +655,20 @@ function showScript(r) {
   const wa = safeUrl(g.wa);
   sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('scriptT'))}</h3><p class="muted small">${esc(t('scriptS'))}</p><textarea class="inp" readonly style="min-height:130px;margin:6px 0 10px">${esc(txt)}</textarea><button class="btn" data-act="cpscript">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>${wa ? `<a class="btn line" style="margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('waGroup'))}</a>` : ''}`);
 }
-async function sendReq(g, name, p, ps) {
+async function sendReq(g, name, p, ps, half) {
   try {
-    await S.be.sendRequest(g.id, S.user.uid, { name: String(name).slice(0, 60), p: p || 0, ps: ps && ps.length ? ps : (p ? [p] : []), email: S.user.email || '', at: Date.now() });
+    await S.be.sendRequest(g.id, S.user.uid, { name: String(name).slice(0, 60), p: p || 0, ps: ps && ps.length ? ps : (p ? [p] : []), half: half || 0, email: S.user.email || '', at: Date.now() });
     S.me.pending = { gid: g.id }; await S.be.saveMe(S.user.uid, { pending: S.me.pending }); S.joinMore = false; S.join = {}; render();
   } catch (e) { fail(e); }
 }
 async function place(g, r, p) {
   const ps = Array.isArray(p) ? p : [p];
-  const members = g.members.map((x, i) => ps.includes(i + 1) ? { name: r.p && x.name && ps.length >= 1 && (r.ps || [r.p]).includes(i + 1) ? x.name : r.name, uid: r.uid } : x);
+  const members = g.members.map((x, i) => {
+    if (!ps.includes(i + 1)) return x;
+    if (r.half === 2) return { ...x, uid2: r.uid };
+    if (r.half === 1) return { ...x, uid: r.uid };
+    return { name: r.p && x.name && (r.ps || [r.p]).includes(i + 1) ? x.name : r.name, uid: r.uid, uid2: x.uid2 || null };
+  });
   try { await S.be.updateGroup(g.id, { members, memberUids: [...new Set([...g.memberUids, r.uid])] }); await S.be.delRequest(g.id, r.uid); toast(t('approved')); } catch (e) { fail(e); }
 }
 
@@ -666,8 +694,8 @@ document.addEventListener('submit', async e => {
     sclose(); await S.be.updateGroup(g.id, { members }).catch(fail); toast(t('saved'));
   } else if (f.id === 'bulkf') {
     const g = curGroup(), lines = (f.elements.t.value || '').split(/\r?\n/).map(x => x.replace(/^\s*\d+[.)]?\s+/, '').trim().slice(0, 60)).slice(0, 30);
-    const members = g.members.map((m, i) => ({ name: lines[i] || '', uid: lines[i] ? m.uid : null }));
-    const left = new Set(members.map(m => m.uid).filter(Boolean));
+    const members = g.members.map((m, i) => ({ name: lines[i] || '', uid: lines[i] ? m.uid : null, uid2: lines[i] ? m.uid2 : null }));
+    const left = new Set(members.flatMap(m => [m.uid, m.uid2]).filter(Boolean));
     sclose(); await S.be.updateGroup(g.id, { members, memberUids: g.memberUids.filter(u => left.has(u)) }).catch(fail); toast(t('saved'));
   } else if (f.id === 'setf') {
     const g = curGroup(), wa = v('wa');
