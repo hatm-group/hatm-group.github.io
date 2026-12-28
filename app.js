@@ -54,6 +54,13 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  endQ: 'Когда примерно закончатся?', endHint: 'Примерная дата — потом можно изменить.', next2: 'Далее',
+  leftQ: 'После этого до конца периода ({1}) останется дней: {0}. Успеешь прочитать свой джуз?', leftNone: 'До конца периода ({0}) не успеешь — попроси кого-нибудь прочитать за тебя.',
+  yesCan: 'Да, успею', noCan: 'Нет, не успею', willRead: 'Хорошо! Админы видят, что ты прочитаешь после {0}.',
+  scriptT: 'Сообщение для чата группы', scriptS: 'Скопируй и отправь в WhatsApp-группу — кто-нибудь прочитает за тебя.',
+  script: 'Ассаламу алейкум! В этом хатме мой джуз — {0}, но я не успеваю его прочитать до {1}, так как {2}. Пожалуйста, прочтите его за меня. Спасибо! 🤍',
+  sHaid: 'у меня хайз', sIll: 'я болею', sOther: 'у меня не получается',
+  sendGroup: 'Отправить в WhatsApp-группу', untilD: 'до {0}', canLater: 'успеет', showScript: 'Сообщение для чата',
   verT: 'Подтверди, что это твоя почта', verS: 'Чтобы управлять группами с почты {0}, войди через Google или подтверди почту по ссылке из письма.',
   verSend: 'Отправить письмо для подтверждения', verDone: 'Я подтвердила — обновить', verSent: 'Письмо отправлено — открой его и нажми на ссылку', verNo: 'Почта ещё не подтверждена',
   ahead: 'Читаю наперёд', aheadNote: 'Прочитала будущий джуз заранее — отметь его здесь, он засчитается в свой хатм.',
@@ -107,6 +114,13 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  endQ: 'Болжол менен качан бүтөт?', endHint: 'Болжолдуу күн — кийин өзгөртсө болот.', next2: 'Андан ары',
+  leftQ: 'Андан кийин мезгилдин аягына ({1}) чейин {0} күн калат. Параңды окуп бүтө аласыңбы?', leftNone: 'Мезгилдин аягына ({0}) чейин үлгүрбөйсүң — ордуңа окуп берүүсүн сура.',
+  yesCan: 'Ооба, үлгүрөм', noCan: 'Жок, үлгүрбөйм', willRead: 'Жакшы! Админдер сен {0} кийин окуй турганыңды көрүшөт.',
+  scriptT: 'Топтун чатына билдирүү', scriptS: 'Көчүрүп, WhatsApp тобуна жөнөт — кимдир бирөө ордуңа окуп берет.',
+  script: 'Ассалому алейкум! Бул хатмда менин парам — {0}-пара, бирок {2} аны {1} чейин окуп бүтө албайм. Сураныч, менин ордума окуп бериңиздерчи. Рахмат! 🤍',
+  sHaid: 'хайызыма байланыштуу', sIll: 'ооруп калганыма байланыштуу', sOther: 'бир себеп менен',
+  sendGroup: 'WhatsApp тобуна жиберүү', untilD: '{0} чейин', canLater: 'үлгүрөт', showScript: 'Чатка билдирүү',
   verT: 'Бул сенин почтаң экенин ыраста', verS: '{0} почтасы менен топторду башкаруу үчүн Google аркылуу кир же каттагы шилтеме аркылуу почтаңды ыраста.',
   verSend: 'Ырастоо катын жөнөтүү', verDone: 'Ырастадым — жаңылоо', verSent: 'Кат жөнөтүлдү — аны ачып, шилтемени бас', verNo: 'Почта азырынча ырасталган жок',
   ahead: 'Алдын ала окуйм', aheadNote: 'Келерки параны эрте окуп койсоң — бул жерден белгиле, ал өз хатмына эсептелет.',
@@ -185,7 +199,7 @@ function demoBE() {
     watchMarks: (g, cb) => on('m:' + g, () => cb(new Map(Object.entries(cl(D.marks[g] || {}))))),
     setMark: async (g, h, p, v, u) => { D.marks[g] = D.marks[g] || {}; if (v) D.marks[g][`h${h}_p${p}`] = { h, p, at: Date.now(), by: D.user?.uid, u: u || null }; else delete D.marks[g][`h${h}_p${p}`]; emit('m:' + g); },
     watchExcuses: (g, uid, cb) => on('x:' + g, () => cb(new Map(Object.entries(cl(D.exc[g] || {})).filter(([, x]) => !uid || x.u === uid)))),
-    setExcuse: async (g, h, p, u, reason) => { D.exc[g] = D.exc[g] || {}; if (reason) D.exc[g][`h${h}_p${p}`] = { h, p, u, reason, at: Date.now() }; else delete D.exc[g][`h${h}_p${p}`]; emit('x:' + g); },
+    setExcuse: async (g, h, p, u, reason, extra) => { D.exc[g] = D.exc[g] || {}; if (reason) D.exc[g][`h${h}_p${p}`] = { h, p, u, reason, ...(extra || {}), at: Date.now() }; else delete D.exc[g][`h${h}_p${p}`]; emit('x:' + g); },
     watchRequests: (g, cb) => on('r:' + g, () => cb(Object.entries(D.reqs[g] || {}).map(([uid, r]) => ({ uid, ...cl(r) })))),
     getRequest: async (g, uid) => cl((D.reqs[g] || {})[uid] || null),
     sendRequest: async (g, uid, d) => { D.reqs[g] = D.reqs[g] || {}; D.reqs[g][uid] = cl(d); emit('r:' + g); },
@@ -223,7 +237,7 @@ async function firebaseBE(conf) {
     watchMarks: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'marks'), s => cb(snapMap(s)), () => cb(new Map())),
     setMark: (g, h, p, v, u) => { const r = F.doc(db, 'groups', g, 'marks', `h${h}_p${p}`); return v ? F.setDoc(r, { h, p, at: Date.now(), by: auth.currentUser.uid, u: u || null }) : F.deleteDoc(r); },
     watchExcuses: (g, uid, cb) => { const c = F.collection(db, 'groups', g, 'excuses'); return F.onSnapshot(uid ? F.query(c, F.where('u', '==', uid)) : c, s => cb(snapMap(s)), () => cb(new Map())); },
-    setExcuse: (g, h, p, u, reason) => { const r = F.doc(db, 'groups', g, 'excuses', `h${h}_p${p}`); return reason ? F.setDoc(r, { h, p, u, reason, at: Date.now() }) : F.deleteDoc(r); },
+    setExcuse: (g, h, p, u, reason, extra) => { const r = F.doc(db, 'groups', g, 'excuses', `h${h}_p${p}`); return reason ? F.setDoc(r, { h, p, u, reason, ...(extra || {}), at: Date.now() }) : F.deleteDoc(r); },
     watchRequests: (g, cb) => F.onSnapshot(F.collection(db, 'groups', g, 'requests'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), () => cb([])),
     getRequest: (g, uid) => F.getDoc(F.doc(db, 'groups', g, 'requests', uid)).then(s => s.exists() ? s.data() : null),
     sendRequest: (g, uid, d) => F.setDoc(F.doc(db, 'groups', g, 'requests', uid), d),
@@ -390,7 +404,7 @@ function vHome(g) {
     mine = `<div class="card mine"><div class="lbl">${esc(t('yourJuz'))}</div>
       <div class="disc${d ? ' done' : x ? ' exc' : ''}"><div><b>${j}</b><small>${esc(t('juzW'))}</small></div>${d ? `<span class="ck">${CK}</span>` : ''}</div>
       ${d ? `<button class="link" data-act="unread">${esc(t('undo'))}</button>`
-        : x ? `<div class="excbox">${esc(t('cantSet', t(REASONS[x.reason] || 'rOther')))}</div><button class="btn" style="margin-top:12px" data-act="read">${esc(t('read'))}</button><button class="link" data-act="unexc">${esc(t('removeExc'))}</button>`
+        : x ? `<div class="excbox">${esc(t(REASONS[x.reason] || 'rOther'))}${x.end ? ' · ' + esc(t('untilD', fmt(parseD(x.end)))) : ''}${x.ok ? ' · ' + esc(t('canLater')) : ''}<br>${esc(x.ok ? t('willRead', fmt(parseD(x.end))) : t('cantSet', t(REASONS[x.reason] || 'rOther')))}${x.ok ? '' : `<br><button class="link" style="padding:6px 0" data-act="script">${esc(t('showScript'))}</button>`}</div><button class="btn" style="margin-top:12px" data-act="read">${esc(t('read'))}</button><button class="link" data-act="unexc">${esc(t('removeExc'))}</button>`
         : `<button class="btn" data-act="read">${CK.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;stroke-width:2.6;fill:none"')}${esc(t('read'))}</button><button class="link" data-act="cant">${esc(t('cant'))}</button>`}
     </div>`;
   } else mine = `<div class="card mine muted">${esc(t('notInGroup'))}</div>`;
@@ -415,7 +429,7 @@ function vGroup(g) {
     const d = isDone(h, p), x = !d && excOf(h, p);
     if (S.onlyLeft && d) return '';
     const st = d ? `<span class="st ok">${CK}</span>` : x ? `<span class="st x" title="${esc(t(REASONS[x.reason] || 'rOther'))}">–</span>` : '<span class="st"></span>';
-    const sub = x && adm ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))} · ${esc(t('needSub'))}</small>` : x ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}</small>` : '';
+    const sub = x && adm ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}${x.end ? ' · ' + esc(t('untilD', fmt(parseD(x.end)))) : ''} · ${esc(x.ok ? t('canLater') : t('needSub'))}</small>` : x ? `<small>${esc(t(REASONS[x.reason] || 'rOther'))}</small>` : '';
     const inner = `<span class="n">${p}</span><span class="nm"><b>${esc(m.name)}</b>${sub}</span>${p === me ? `<span class="tag a">${esc(t('you'))}</span>` : ''}<span class="j">${juzOf(p, h)}</span>${st}`;
     return adm ? `<button class="li${p === me ? ' me' : ''}" data-act="tog" data-p="${p}" data-h="${h}">${inner}</button>` : `<div class="li${p === me ? ' me' : ''}">${inner}</div>`;
   }).join('');
@@ -523,7 +537,26 @@ const A = {
   async read() { const g = curGroup(), p = myPos(g), h = curH(g); try { await S.be.setMark(g.id, h, p, true, S.user.uid); if (excOf(h, p)) await S.be.setExcuse(g.id, h, p, S.user.uid, null); toast(t('doneMsg')); } catch (e) { fail(e); } },
   async unread() { const g = curGroup(); try { await S.be.setMark(g.id, curH(g), myPos(g), false); } catch (e) { fail(e); } },
   cant() { sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('cantT'))}</h3><p class="muted small">${esc(t('cantNote'))}</p><div class="form" style="margin-top:12px">${Object.entries(REASONS).map(([k, l]) => `<button class="btn ghost" data-act="setexc" data-r="${k}">${esc(t(l))}</button>`).join('')}</div>`); },
-  async setexc(el) { const g = curGroup(); sclose(); try { await S.be.setExcuse(g.id, curH(g), myPos(g), S.user.uid, el.dataset.r); } catch (e) { fail(e); } },
+  setexc(el) {
+    const r = el.dataset.r, g = curGroup(), h = curH(g);
+    S.exf = { r };
+    if (r === 'haid' || r === 'ill') {
+      const min = iso(today()), max = iso(new Date(today().getTime() + 30 * DAY));
+      sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(REASONS[r]))}</h3><p class="muted small">${esc(t('endQ'))}</p><div class="form"><input class="inp" type="date" id="exend" min="${min}" max="${max}" value="${iso(new Date(today().getTime() + 5 * DAY))}"><small class="muted">${esc(t('endHint'))}</small><button class="btn" data-act="exnext">${esc(t('next2'))}</button></div>`);
+    } else exSave(false);
+  },
+  exnext() {
+    const v = $('#exend')?.value; if (!v) return;
+    const g = curGroup(), h = curH(g), end = parseD(v), pe = endOf(g, h);
+    S.exf.end = v;
+    const left = Math.round((pe - end) / DAY);
+    if (left <= 0) { sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('scriptT'))}</h3><p class="muted small">${esc(t('leftNone', fmt(pe)))}</p><button class="btn" data-act="exno">${esc(t('next2'))}</button>`); return; }
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(REASONS[S.exf.r]))} · ${esc(t('untilD', fmt(end)))}</h3><p>${esc(t('leftQ', left, fmt(pe)))}</p><div class="form"><button class="btn" data-act="exyes">${esc(t('yesCan'))}</button><button class="btn ghost" data-act="exno">${esc(t('noCan'))}</button></div>`);
+  },
+  exyes() { exSave(true); },
+  exno() { exSave(false); },
+  script() { const g = curGroup(), x = excOf(curH(g), myPos(g)); showScript(x?.reason || 'other'); },
+  cpscript() { copyText(S.scriptTxt || ''); },
   async unexc() { const g = curGroup(); try { await S.be.setExcuse(g.id, curH(g), myPos(g), S.user.uid, null); } catch (e) { fail(e); } },
   async tog(el) { const g = curGroup(), p = +el.dataset.p, h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), g.members[p - 1].uid); } catch (e) { fail(e); } },
   hprev() { const g = curGroup(); S.viewH = (S.viewH ?? curH(g)) - 1; render(); },
@@ -569,6 +602,21 @@ const A = {
   newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
   async delg(el) { const g = curGroup(); if (!el.dataset.ok) { el.dataset.ok = 1; el.textContent = t('delQ', g.name); return; } sclose(); await S.be.deleteGroup(g.id).catch(fail); }
 };
+async function exSave(ok) {
+  const g = curGroup(), h = curH(g), p = myPos(g), r = S.exf?.r || 'other', extra = {};
+  if (S.exf?.end) extra.end = S.exf.end;
+  extra.ok = !!ok;
+  try { await S.be.setExcuse(g.id, h, p, S.user.uid, r, extra); } catch (e) { return fail(e); }
+  if (ok) { sclose(); toast(t('willRead', fmt(parseD(S.exf.end)))); } else showScript(r);
+}
+function showScript(r) {
+  const g = curGroup(), h = curH(g), p = myPos(g);
+  const why = t({ haid: 'sHaid', ill: 'sIll' }[r] || 'sOther');
+  const txt = t('script', juzOf(p, h), fmt(endOf(g, h)), why);
+  S.scriptTxt = txt; S.editing = false;
+  const wa = safeUrl(g.wa);
+  sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('scriptT'))}</h3><p class="muted small">${esc(t('scriptS'))}</p><textarea class="inp" readonly style="min-height:130px;margin:6px 0 10px">${esc(txt)}</textarea><button class="btn" data-act="cpscript">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>${wa ? `<a class="btn line" style="margin-top:8px" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('waGroup'))}</a>` : ''}`);
+}
 async function sendReq(g, name, p) {
   try {
     await S.be.sendRequest(g.id, S.user.uid, { name: String(name).slice(0, 60), p: p || 0, email: S.user.email || '', at: Date.now() });
