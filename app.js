@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  findMe: 'Найти себя в списке', pickMe: 'Где твоё имя в списке?', linked: 'Готово! Это место привязано к тебе',
   gFail: 'Не получилось войти через Google. Попробуй открыть сайт в Safari или Chrome, или войди по email и паролю.', gHint: 'В приложении с главного экрана вход через Google может не открываться — тогда войди по email и паролю (зарегистрируйся с той же почтой).',
   halfQ: 'Вы читаете этот джуз вдвоём. Какая половина твоя?', half1: '1-я половина', half2: '2-я половина', halfOf: '{0} половина', partner: '{0}: {1}', pRead: 'прочитала ✓', pNot: 'ещё не отметила',
   slotN: 'Место №{0}', twoSlots: 'Ты читаешь {0} джуза в этом хатме',
@@ -118,6 +119,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  findMe: 'Тизмеден өзүмдү табуу', pickMe: 'Сенин атың тизменин кайсы жеринде?', linked: 'Даяр! Бул орун сага байланды',
   gFail: 'Google аркылуу кире алган жоксуң. Сайтты Safari же Chrome\'до ачып көр, же email жана сырсөз менен кир.', gHint: 'Башкы экрандагы тиркемеде Google аркылуу кирүү ачылбай калышы мүмкүн — анда email жана сырсөз менен кир (ошол эле почта менен катталып ал).',
   halfQ: 'Бул параны экөөңөр окуйсуңар. Кайсы жарымы сеники?', half1: '1-жарымы', half2: '2-жарымы', halfOf: '{0}', partner: '{0}: {1}', pRead: 'окуду ✓', pNot: 'азырынча белгилей элек',
   slotN: '№{0} орун', twoSlots: 'Бул хатмда сен {0} пара окуйсуң',
@@ -429,7 +431,7 @@ function vHome(g) {
     </div>`;
   };
   const p = slots[0];
-  const mine = slots.length ? slots.map(mineOne).join('') : `<div class="card mine muted">${esc(t('notInGroup'))}</div>`;
+  const mine = slots.length ? slots.map(mineOne).join('') : `<div class="card mine"><p class="muted" style="margin:0 0 12px">${esc(t('notInGroup'))}</p>${isAdm(g) ? `<button class="btn" data-act="selfpick">${esc(t('findMe'))}</button>` : `<button class="btn ghost" data-act="joinmore">${esc(t('findMe'))}</button>`}</div>`;
   const prog = `<div class="card prog"><h3>${esc(t('groupProg'))}</h3><div class="row"><span class="num">${done}<small> / ${tot}</small></span><span class="muted small">${done >= tot ? '' : esc(t('left', tot - done))}</span></div><div class="bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>${done >= tot ? `<div class="small" style="color:var(--acc);font-weight:600">${esc(t('allDone'))}</div>` : ''}</div>`;
   const note = g.note.trim() ? `<div class="card note"><h3>${esc(t('note'))}</h3><p>${esc(g.note)}</p></div>` : '';
   const mineG = (S.groups || []).filter(x => myPos(x));
@@ -614,6 +616,25 @@ const A = {
   },
   async place(el) { const g = curGroup(), r = S.reqs.find(x => x.uid === el.dataset.u); sclose(); if (r) await place(g, r, +el.dataset.p); },
   async decl(el) { try { await S.be.delRequest(curGroup().id, el.dataset.u); } catch (e) { fail(e); } },
+  selfpick() {
+    const g = curGroup();
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('pickMe'))}</h3><div class="list" style="margin-top:12px">${g.members.map((m, i) => m.name && (isSplit(m) ? !(m.uid && m.uid2) : !m.uid) ? `<button class="li" data-act="selflink" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b><small>${esc(t('juz', juzOf(i + 1, curH(g))))}</small></span>›</button>` : '').join('')}</div>`);
+  },
+  async selflink(el) {
+    const g = curGroup(), p = +el.dataset.p, m0 = g.members[p - 1], uid = S.user.uid;
+    let half = +el.dataset.half || 0;
+    if (isSplit(m0) && !half) {
+      const opts = [1, 2].filter(k => !(k === 1 ? m0.uid : m0.uid2));
+      sheet(`<button class="x" data-act="close">✕</button><h3>${esc(m0.name)}</h3><p class="muted small">${esc(t('halfQ'))}</p><div class="form">${opts.map(k => `<button class="btn ghost" data-act="selflink" data-p="${p}" data-half="${k}">${esc(t(k === 1 ? 'half1' : 'half2'))} — ${esc(halfName(m0, k))}</button>`).join('')}</div>`);
+      return;
+    }
+    const nm = normN(m0.name);
+    const free = m => half ? !(half === 1 ? m.uid : m.uid2) : !m.uid;
+    const ps = g.members.map((m, i) => free(m) && normN(m.name) === nm ? i + 1 : 0).filter(Boolean);
+    const members = g.members.map((x, i) => !ps.includes(i + 1) ? x : half === 2 ? { ...x, uid2: uid } : { ...x, uid });
+    sclose();
+    try { await S.be.updateGroup(g.id, { members, memberUids: [...new Set([...g.memberUids, uid])] }); toast(t('linked')); } catch (e) { fail(e); }
+  },
   mem(el) {
     const g = curGroup(), p = +el.dataset.p, m = g.members[p - 1], isA = m.uid && g.admins.includes(m.uid);
     S.editP = p;
