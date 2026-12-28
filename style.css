@@ -217,3 +217,7 @@ label.f{font-size:13.5px;color:var(--mut);display:block;margin:4px 0 -4px 2px}
   .sky{padding-left:max(40px,calc((100% - 1040px)/2));padding-right:max(40px,calc((100% - 1040px)/2))}
   #toast{bottom:40px}
 }
+
+.remind{background:linear-gradient(135deg,#fff8ea,#fdecd2);border:1px solid #efd3a3;color:#7a5418;font-weight:500}
+.remind.urgent{background:linear-gradient(135deg,#fdecee,#fadde2);border-color:#eeb9c4;color:#8e2d45}
+.card.late{border:1px solid #eeb9c4;background:#fdf3f5}

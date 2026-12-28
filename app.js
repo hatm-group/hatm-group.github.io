@@ -54,6 +54,10 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  rem3: 'Осталось {0} дн. до конца хатма — не забудь прочитать и отметить джуз {1} 🤍', remLast: 'Сегодня последний день хатма! Прочитай и отметь джуз {0}', remLate: 'Срок прошёл: джуз {0} хатма №{1} не отмечен. Отметь, если прочитала, или напиши в чат группы.',
+  remT: 'Напоминание в чат', remS: 'Список тех, кто ещё не отметил свой джуз — скопируй и отправь в WhatsApp-группу.',
+  remMsg: 'Ассаламу алейкум! До конца хатма №{0} осталось дней: {1} (до {2}). Ещё не отметили свой джуз:', remLastMsg: 'Ассаламу алейкум! Сегодня последний день хатма №{0}. Ещё не отметили свой джуз:',
+  remSub: 'Нужна замена (не могут читать):', remFoot: 'Пожалуйста, прочитайте и отметьте в приложении 🤍', remNone: 'Все отметили — машаллах!',
   skipJoin: 'Пропустить — я только управляю группами',
   findMe: 'Найти себя в списке', pickMe: 'Где твоё имя в списке?', linked: 'Готово! Это место привязано к тебе',
   gFail: 'Не получилось войти через Google. Попробуй открыть сайт в Safari или Chrome, или войди по email и паролю.', gHint: 'В приложении с главного экрана вход через Google может не открываться — тогда войди по email и паролю (зарегистрируйся с той же почтой).',
@@ -120,6 +124,10 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  rem3: 'Хатмдын бүтүшүнө {0} күн калды — {1}-параны окуп, белгилөөнү унутпа 🤍', remLast: 'Бүгүн хатмдын акыркы күнү! {0}-параны окуп, белгилеп кой', remLate: 'Мөөнөт өттү: №{1} хатмдагы {0}-пара белгиленген эмес. Окусаң белгиле, же топтун чатына жаз.',
+  remT: 'Чатка эскертүү', remS: 'Парасын азырынча белгилебегендердин тизмеси — көчүрүп, WhatsApp тобуна жөнөт.',
+  remMsg: 'Ассалому алейкум! №{0} хатмдын бүтүшүнө {1} күн калды ({2} чейин). Парасын азырынча белгилей электер:', remLastMsg: 'Ассалому алейкум! Бүгүн №{0} хатмдын акыркы күнү. Парасын азырынча белгилей электер:',
+  remSub: 'Алмаштыруу керек (окуй албайт):', remFoot: 'Сураныч, окуп, тиркемеден белгилеп коюңуздар 🤍', remNone: 'Баары белгилеп бүттү — машаллах!',
   skipJoin: 'Өткөрүп жиберүү — мен топторду гана башкарам',
   findMe: 'Тизмеден өзүмдү табуу', pickMe: 'Сенин атың тизменин кайсы жеринде?', linked: 'Даяр! Бул орун сага байланды',
   gFail: 'Google аркылуу кире алган жоксуң. Сайтты Safari же Chrome\'до ачып көр, же email жана сырсөз менен кир.', gHint: 'Башкы экрандагы тиркемеде Google аркылуу кирүү ачылбай калышы мүмкүн — анда email жана сырсөз менен кир (ошол эле почта менен катталып ал).',
@@ -443,12 +451,14 @@ function vHome(g) {
   const chips = mineG.length > 1 ? `<div class="gchips">${mineG.map(x => `<button data-act="pickg" data-g="${esc(x.id)}" class="${x.id === g.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : '';
   const pg = S.me.pending && S.groups.find(x => x.id === S.me.pending.gid);
   const pend = pg ? `<div class="card excbox" style="margin-top:0">${esc(t('pendingShort', pg.name))} <button class="link" style="padding:4px" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>` : '';
+  const todo = slots.filter(q => !(myHalf(g, q) ? isHalf(h, q, myHalf(g, q)) : isDone(h, q)) && !excOf(h, q));
+  const remind = todo.length && dl <= 3 ? `<div class="card remind${dl <= 1 ? ' urgent' : ''}">${esc(dl <= 1 ? t('remLast', todo.map(q => juzOf(q, h)).join(', ')) : t('rem3', dl, todo.map(q => juzOf(q, h)).join(', ')))}</div>` : '';
   const anyPrev = [...S.marks.values()].some(m => m.h === h - 1);
-  const miss = slots.filter(q => anyPrev && !(myHalf(g, q) ? isHalf(h - 1, q, myHalf(g, q)) : isDone(h - 1, q)) && !excOf(h - 1, q)).map(q => `<div class="card next"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('prevMiss', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
+  const miss = slots.filter(q => anyPrev && !(myHalf(g, q) ? isHalf(h - 1, q, myHalf(g, q)) : isDone(h - 1, q)) && !excOf(h - 1, q)).map(q => `<div class="card next late"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('remLate', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
   const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, hf = myHalf(g, p), d = hf ? isHalf(hh, p, hf) : isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
   const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
   const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
-  return sky('big', chips + top) + `<div class="wrap cols">${pend}${mine}${miss}${prog}${note}${ahead}${wa}</div>`;
+  return sky('big', chips + top) + `<div class="wrap cols">${pend}${remind}${miss}${mine}${prog}${note}${ahead}${wa}</div>`;
 }
 
 function vGroup(g) {
@@ -499,6 +509,7 @@ function vAdmin(g) {
   const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
   return sky('small', `<h2>${esc(t('tAdmin'))}</h2><button class="pill" data-act="settings" style="color:#fff">${esc(t('hatmN', h))} ✎</button>`) + `<div class="wrap cols">
     ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
+    <div class="card${daysLeft(g) <= 3 ? ' remind' : ''}"><h3>${esc(t('remT'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('remS'))}</p><button class="btn" data-act="remlist">${esc(t('remT'))}</button></div>
     <div class="card"><h3>${esc(t('copyT'))}</h3>
       <button class="btn" data-act="list" data-w="cur">${esc(t('copyCur'))}</button>
       <button class="btn ghost" data-act="list" data-w="next">${esc(t('copyNext'))}</button></div>
@@ -617,6 +628,20 @@ const A = {
     const g = curGroup(), cur = el.dataset.w === 'cur', h = curH(g) + (cur ? 0 : 1), txt = listText(g, h, cur);
     S.listTxt = txt;
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(cur ? 'copyCur' : 'copyNext'))}</h3><textarea class="inp" readonly style="min-height:260px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendWa'))}</span>›</a>`);
+  },
+  remlist() {
+    const g = curGroup(), h = curH(g), dl = daysLeft(g);
+    const left = [], sub = [];
+    g.members.forEach((m, i) => {
+      const p = i + 1; if (!m.name || isDone(h, p)) return;
+      const x = excOf(h, p);
+      if (isSplit(m)) { [1, 2].forEach(k => { if (!isHalf(h, p, k)) left.push(`• ${halfName(m, k)} — ${t('juz', juzOf(p, h))} (${t(k === 1 ? 'half1' : 'half2')})`); }); return; }
+      if (x && !x.ok) sub.push(`• ${m.name} — ${t('juz', juzOf(p, h))}`); else left.push(`• ${m.name} — ${t('juz', juzOf(p, h))}`);
+    });
+    const head = dl <= 1 ? t('remLastMsg', h) : t('remMsg', h, dl, fmt(endOf(g, h)));
+    const txt = !left.length && !sub.length ? t('remNone') : [head, ...left, ...(sub.length ? ['', t('remSub'), ...sub] : []), '', t('remFoot'), location.origin + location.pathname].join('\n');
+    S.listTxt = txt;
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('remT'))}</h3><textarea class="inp" readonly style="min-height:280px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>`);
   },
   cplist() { copyText(S.listTxt || ''); },
   async appr(el) {
