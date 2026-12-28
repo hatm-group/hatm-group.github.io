@@ -359,7 +359,7 @@ function langRow() { return `<div class="langs">${[['ru', 'Русский'], ['k
 function vWelcome() {
   const reg = S.auth === 'reg';
   return `<header class="sky big"><div class="top"><div class="brand">${LOGO}<span>${esc(t('app'))}</span></div></div><h1>${esc(t('tagline'))}</h1>${ART}</header>
-  <div class="wrap">
+  <div class="wrap cols">
     <div class="card"><ul class="how"><li><i>1</i><span>${esc(t('how1'))}</span></li><li><i>2</i><span>${esc(t('how2'))}</span></li><li><i>3</i><span>${esc(t('how3'))}</span></li></ul></div>
     ${S.be.mode === 'demo' ? `<div class="demo"><p>${esc(t('demoNote'))}</p><div class="row"><button data-act="demo" data-u="demo-member">${esc(t('dMember'))}</button><button data-act="demo" data-u="demo-admin">${esc(t('dAdmin'))}</button><button data-act="demo" data-u="demo-new">${esc(t('dNew'))}</button></div></div>` : ''}
     <div class="card">
@@ -407,7 +407,7 @@ function vJoin() {
       body += `<button class="back" data-act="jback">${esc(t('back'))}</button><div class="card"><h3 style="color:var(--ink);font-size:18px">${esc(g.name)}</h3><form class="form" id="joinf"><input class="inp" name="n" maxlength="60" required placeholder="${esc(t('yourName'))}" value="${esc(S.user.name || '')}"><button class="btn" type="submit">${esc(t('send'))}</button></form><p class="muted small">${esc(t('joinNote'))}</p></div>`;
     }
   }
-  return head + `<div class="wrap">${body}${foot()}</div>`;
+  return head + `<div class="wrap narrow">${body}${foot()}</div>`;
 }
 
 function vHome(g) {
@@ -438,7 +438,7 @@ function vHome(g) {
   const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, hf = myHalf(g, p), d = hf ? isHalf(hh, p, hf) : isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
   const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
   const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
-  return sky('big', chips + top) + `<div class="wrap">${pend}${mine}${miss}${prog}${note}${ahead}${wa}</div>`;
+  return sky('big', chips + top) + `<div class="wrap cols">${pend}${mine}${miss}${prog}${note}${ahead}${wa}</div>`;
 }
 
 function vGroup(g) {
@@ -454,7 +454,7 @@ function vGroup(g) {
     return adm ? `<button class="li${mine.includes(p) ? ' me' : ''}" data-act="tog" data-p="${p}" data-h="${h}">${inner}</button>` : `<div class="li${mine.includes(p) ? ' me' : ''}">${inner}</div>`;
   }).join('');
   const top = `<h2>${esc(t('tGroup'))}</h2><div class="sub">${done} / ${cntNamed(g) || 30}</div>`;
-  return sky('small', top) + `<div class="wrap">
+  return sky('small', top) + `<div class="wrap narrow">
     <div class="hnav"><button data-act="hprev" aria-label="‹">‹</button><div><b>${esc(t('hatmN', h))}</b><small class="muted">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}${h === ch ? ' · ' + esc(t('current')) : ''}</small></div><button data-act="hnext" aria-label="›" ${h >= ch + 4 ? 'disabled' : ''}>›</button></div>
     <div class="seg"><button data-act="flt" data-v="0" class="${S.onlyLeft ? '' : 'on'}">${esc(t('all'))}</button><button data-act="flt" data-v="1" class="${S.onlyLeft ? 'on' : ''}">${esc(t('notYet'))} · ${(cntNamed(g) || 30) - done}</button></div>
     <div class="list">${rows || `<div class="empty">${esc(t('nobodyLeft'))}</div>`}</div>
@@ -472,7 +472,7 @@ function vStats(g) {
   const full = list.filter(h => cntDone(g, h) >= tot).length, sum = list.reduce((n, h) => n + cntDone(g, h), 0);
   const hasPrev = minH < ch && startOf(g, minH).getFullYear() < y;
   const top = `<h2>${esc(t('tStats'))}</h2><div class="sub">${y}</div>`;
-  return sky('small', top) + `<div class="wrap">
+  return sky('small', top) + `<div class="wrap narrow">
     <div class="hnav"><button data-act="yprev" ${hasPrev ? '' : 'disabled'}>‹</button><div><b>${y}</b></div><button data-act="ynext" ${y >= new Date().getFullYear() ? 'disabled' : ''}>›</button></div>
     ${list.length ? `${p ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('myRes', y))}</h3><div class="grid2"><div class="stat"><b>${mineMarks.length}</b><span>${esc(t('juzRead'))}</span></div><div class="stat"><b>${new Set(mineMarks.map(m => m.h)).size}</b><span>${esc(t('hatmsWith'))}</span></div></div>` : ''}
     <h3 class="muted small" style="margin:4px 4px 8px">${esc(t('grpRes', y))}</h3>
@@ -487,7 +487,7 @@ function vAdmin(g) {
   const h = curH(g);
   const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', (r.ps && r.ps.length ? r.ps : [r.p]).join(', ')) + ' · ' + (g.members[r.p - 1]?.name || '') + (r.half ? ' · ' + t(r.half === 1 ? 'half1' : 'half2') : '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
   const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
-  return sky('small', `<h2>${esc(t('tAdmin'))}</h2><div class="sub">${esc(t('hatmN', h))}</div>`) + `<div class="wrap">
+  return sky('small', `<h2>${esc(t('tAdmin'))}</h2><div class="sub">${esc(t('hatmN', h))}</div>`) + `<div class="wrap cols">
     ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
     <div class="card"><h3>${esc(t('copyT'))}</h3>
       <button class="btn" data-act="list" data-w="cur">${esc(t('copyCur'))}</button>
