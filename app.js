@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  skipJoin: 'Пропустить — я только управляю группами',
   findMe: 'Найти себя в списке', pickMe: 'Где твоё имя в списке?', linked: 'Готово! Это место привязано к тебе',
   gFail: 'Не получилось войти через Google. Попробуй открыть сайт в Safari или Chrome, или войди по email и паролю.', gHint: 'В приложении с главного экрана вход через Google может не открываться — тогда войди по email и паролю (зарегистрируйся с той же почтой).',
   halfQ: 'Вы читаете этот джуз вдвоём. Какая половина твоя?', half1: '1-я половина', half2: '2-я половина', halfOf: '{0} половина', partner: '{0}: {1}', pRead: 'прочитала ✓', pNot: 'ещё не отметила',
@@ -119,6 +120,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  skipJoin: 'Өткөрүп жиберүү — мен топторду гана башкарам',
   findMe: 'Тизмеден өзүмдү табуу', pickMe: 'Сенин атың тизменин кайсы жеринде?', linked: 'Даяр! Бул орун сага байланды',
   gFail: 'Google аркылуу кире алган жоксуң. Сайтты Safari же Chrome\'до ачып көр, же email жана сырсөз менен кир.', gHint: 'Башкы экрандагы тиркемеде Google аркылуу кирүү ачылбай калышы мүмкүн — анда email жана сырсөз менен кир (ошол эле почта менен катталып ал).',
   halfQ: 'Бул параны экөөңөр окуйсуңар. Кайсы жарымы сеники?', half1: '1-жарымы', half2: '2-жарымы', halfOf: '{0}', partner: '{0}: {1}', pRead: 'окуду ✓', pNot: 'азырынча белгилей элек',
@@ -350,7 +352,8 @@ function render() {
   if (!S.ready || (S.user && S.groups === null)) { a.innerHTML = `<div class="spin">${esc(t('loading'))}</div>`; return; }
   if (!S.user) { a.innerHTML = vWelcome(); return; }
   const g = curGroup();
-  if (!g || S.joinMore) { a.innerHTML = vJoin(); return; }
+  const inAny = (S.groups || []).some(x => myPos(x));
+  if (!g || S.joinMore || (!inAny && !S.skipJoin && S.groups.length && !S.me.pending)) { a.innerHTML = vJoin(); return; }
   if (S.tab === 'admin' && !isAdm(g)) S.tab = 'home';
   a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
 }
@@ -393,6 +396,7 @@ function vJoin() {
     const g = S.groups.find(x => x.id === S.me.pending.gid);
     return head + `<div class="wrap"><div class="card center"><div style="font-size:40px">⏳</div><h3 style="color:var(--ink);font-size:19px">${esc(t('pendingT'))}</h3><p class="muted">${esc(t('pending', g?.name || ''))}</p><button class="btn ghost" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>${foot()}</div>`;
   }
+  const anyAdm = S.groups.some(x => isAdm(x));
   let body = more ? `<button class="back" data-act="jcancel">${esc(t('back'))}</button>` : '';
   if (S.declined) body += `<div class="card excbox">${esc(t('declined', S.declined))}</div>`;
   if (isDevMail() && !isDev()) body += `<div class="card"><h3 style="color:var(--ink);font-size:17px">${esc(t('verT'))}</h3><p class="muted small">${esc(t('verS', S.user.email))}</p><button class="btn" data-act="google">${esc(t('google'))}</button><button class="btn ghost" data-act="sendver">${esc(t('verSend'))}</button><button class="btn line" data-act="reloaduser">${esc(t('verDone'))}</button></div>`;
@@ -412,6 +416,7 @@ function vJoin() {
       body += `<button class="back" data-act="jback">${esc(t('back'))}</button><div class="card"><h3 style="color:var(--ink);font-size:18px">${esc(g.name)}</h3><form class="form" id="joinf"><input class="inp" name="n" maxlength="60" required placeholder="${esc(t('yourName'))}" value="${esc(S.user.name || '')}"><button class="btn" type="submit">${esc(t('send'))}</button></form><p class="muted small">${esc(t('joinNote'))}</p></div>`;
     }
   }
+  if (anyAdm && !more && !J.gid) body += `<div class="center"><button class="link" data-act="skipjoin">${esc(t('skipJoin'))}</button></div>`;
   return head + `<div class="wrap narrow">${body}${foot()}</div>`;
 }
 
@@ -554,6 +559,7 @@ const A = {
   jg(el) { S.join = { gid: el.dataset.g }; S.declined = null; render(); window.scrollTo(0, 0); },
   jnew() { S.join.newForm = true; render(); },
   jback() { const J = S.join; if (J.newForm) J.newForm = false; else S.join = {}; render(); },
+  skipjoin() { S.skipJoin = true; render(); },
   jcancel() { S.joinMore = false; S.join = {}; render(); },
   joinmore() { sclose(); S.joinMore = true; S.join = {}; render(); window.scrollTo(0, 0); },
   async markh(el) { const g = curGroup(), p = pOf(el), h = +el.dataset.h, hf = myHalf(g, p); try { await S.be.setMark(g.id, h, p, !(hf ? S.marks.has(`h${h}_p${p}_${hf}`) : isDone(h, p)), S.user.uid, hf); } catch (e) { fail(e); } },
@@ -568,6 +574,11 @@ const A = {
     if (!$('#sheet').hidden) sclose();
     const free = m => half ? !(half === 1 ? m.uid : m.uid2) : !m.uid;
     const ps = g.members.map((m, i) => free(m) && normN(m.name) === nm ? i + 1 : 0).filter(Boolean);
+    if (isAdm(g)) {
+      const uid = S.user.uid, members = g.members.map((x, i) => !ps.includes(i + 1) ? x : half === 2 ? { ...x, uid2: uid } : { ...x, uid });
+      try { await S.be.updateGroup(g.id, { members, memberUids: [...new Set([...g.memberUids, uid])] }); S.gid = g.id; LS.set('gid', g.id); S.joinMore = false; S.join = {}; attach(); toast(t('linked')); render(); } catch (e) { fail(e); }
+      return;
+    }
     await sendReq(g, half ? halfName(m0, half) : m0.name, p, ps, half);
   },
   async cancelreq() { const p = S.me.pending; try { await S.be.delRequest(p.gid, S.user.uid); } catch { } S.me.pending = null; await S.be.saveMe(S.user.uid, { pending: null }).catch(() => { }); S.join = {}; render(); },
