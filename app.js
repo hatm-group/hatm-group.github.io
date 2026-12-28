@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  gFail: 'Не получилось войти через Google. Попробуй открыть сайт в Safari или Chrome, или войди по email и паролю.', gHint: 'В приложении с главного экрана вход через Google может не открываться — тогда войди по email и паролю (зарегистрируйся с той же почтой).',
   halfQ: 'Вы читаете этот джуз вдвоём. Какая половина твоя?', half1: '1-я половина', half2: '2-я половина', halfOf: '{0} половина', partner: '{0}: {1}', pRead: 'прочитала ✓', pNot: 'ещё не отметила',
   slotN: 'Место №{0}', twoSlots: 'Ты читаешь {0} джуза в этом хатме',
   bulk: 'Вставить список имён', bulkS: 'Каждое имя с новой строки, по порядку (№1, №2, …). Можно скопировать столбец имён из Google-таблицы.',
@@ -117,6 +118,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  gFail: 'Google аркылуу кире алган жоксуң. Сайтты Safari же Chrome\'до ачып көр, же email жана сырсөз менен кир.', gHint: 'Башкы экрандагы тиркемеде Google аркылуу кирүү ачылбай калышы мүмкүн — анда email жана сырсөз менен кир (ошол эле почта менен катталып ал).',
   halfQ: 'Бул параны экөөңөр окуйсуңар. Кайсы жарымы сеники?', half1: '1-жарымы', half2: '2-жарымы', halfOf: '{0}', partner: '{0}: {1}', pRead: 'окуду ✓', pNot: 'азырынча белгилей элек',
   slotN: '№{0} орун', twoSlots: 'Бул хатмда сен {0} пара окуйсуң',
   bulk: 'Аттардын тизмесин коюу', bulkS: 'Ар бир ат жаңы саптан, тартиби менен (№1, №2, …). Google-таблицадан аттар тилкесин көчүрсөң болот.',
@@ -220,16 +222,16 @@ async function firebaseBE(conf) {
   const B = 'https://www.gstatic.com/firebasejs/11.10.0/';
   const [{ initializeApp }, A, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   const app = initializeApp(conf), auth = A.getAuth(app), db = F.getFirestore(app);
-  A.getRedirectResult(auth).catch(() => { });
+  A.getRedirectResult(auth).catch(e => { console.error(e); S.err = (I[L].gFail || '') + ' (' + (e.code || '') + ')'; render(); });
   const U = u => u && { uid: u.uid, name: u.displayName || '', email: u.email || '', verified: u.emailVerified };
   const snapMap = s => new Map(s.docs.map(d => [d.id, d.data()]));
   return { mode: 'firebase',
     onAuth: cb => A.onAuthStateChanged(auth, u => cb(U(u))),
     async google() {
       const p = new A.GoogleAuthProvider();
-      if (/[?&]r=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches) return A.signInWithRedirect(auth, p);
+      p.setCustomParameters({ prompt: 'select_account' });
       try { await A.signInWithPopup(auth, p); }
-      catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) await A.signInWithRedirect(auth, p); else throw e; }
+      catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) await A.signInWithRedirect(auth, p); else throw e; }
     },
     login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
     async register(n, e, p) { const c = await A.createUserWithEmailAndPassword(auth, e, p); await A.updateProfile(c.user, { displayName: n }); await auth.currentUser.reload(); S.user = U(auth.currentUser); },
@@ -364,6 +366,7 @@ function vWelcome() {
     ${S.be.mode === 'demo' ? `<div class="demo"><p>${esc(t('demoNote'))}</p><div class="row"><button data-act="demo" data-u="demo-member">${esc(t('dMember'))}</button><button data-act="demo" data-u="demo-admin">${esc(t('dAdmin'))}</button><button data-act="demo" data-u="demo-new">${esc(t('dNew'))}</button></div></div>` : ''}
     <div class="card">
       <button class="btn line" data-act="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7A20 20 0 0 0 6.3 14.7z"/><path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.5-5.2l-6.2-5.3A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4 5.5l6.2 5.3C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>${esc(t('google'))}</button>
+      ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? `<p class="muted small" style="margin:8px 2px 0">${esc(t('gHint'))}</p>` : ''}
       <div class="or">${esc(t('or'))}</div>
       <form class="form" id="authf">
         ${reg ? `<input class="inp" name="n" autocomplete="name" placeholder="${esc(t('name'))}" required maxlength="60">` : ''}
@@ -525,7 +528,7 @@ const A = {
   instshow() { sclose(); setTimeout(instSheet, 50); },
   lang(el) { L = el.dataset.l; LS.set('lang', L); document.documentElement.lang = L === 'ky' ? 'ky' : L; document.title = t('app'); if (!$('#sheet').hidden) A.acc(); render(); },
   demo(el) { S.be.demoAs(el.dataset.u); },
-  async google() { try { S.err = ''; await S.be.google(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') fail(e); } },
+  async google() { try { S.err = ''; await S.be.google(); } catch (e) { console.error(e); if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) { S.err = t('gFail') + ' (' + (e.code || e.message || '') + ')'; render(); } } },
   authmode() { S.auth = S.auth === 'reg' ? 'login' : 'reg'; S.err = ''; render(); },
   async forgot() {
     const e = $('#authf [name=e]')?.value.trim();
