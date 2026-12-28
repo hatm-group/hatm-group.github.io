@@ -497,7 +497,7 @@ function vAdmin(g) {
   const h = curH(g);
   const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', (r.ps && r.ps.length ? r.ps : [r.p]).join(', ')) + ' · ' + (g.members[r.p - 1]?.name || '') + (r.half ? ' · ' + t(r.half === 1 ? 'half1' : 'half2') : '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
   const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
-  return sky('small', `<h2>${esc(t('tAdmin'))}</h2><div class="sub">${esc(t('hatmN', h))}</div>`) + `<div class="wrap cols">
+  return sky('small', `<h2>${esc(t('tAdmin'))}</h2><button class="pill" data-act="settings" style="color:#fff">${esc(t('hatmN', h))} ✎</button>`) + `<div class="wrap cols">
     ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
     <div class="card"><h3>${esc(t('copyT'))}</h3>
       <button class="btn" data-act="list" data-w="cur">${esc(t('copyCur'))}</button>
@@ -672,7 +672,7 @@ const A = {
       ${isDev() ? `<button class="btn line" style="margin-top:8px;color:#b23a48" data-act="delg">${esc(t('del'))}</button>` : ''}`);
   },
   pickg(el) { S.gid = el.dataset.g; LS.set('gid', S.gid); attach(); if (!$('#sheet').hidden) sclose(); S.tab = isAdm(curGroup()) && S.tab === 'admin' ? 'admin' : 'home'; render(); },
-  newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
+  newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><label class="f">${esc(t('gH'))}</label><input class="inp" name="h" type="number" min="1" max="9999" value="1"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
   async delg(el) { const g = curGroup(); if (!el.dataset.ok) { el.dataset.ok = 1; el.textContent = t('delQ', g.name); return; } sclose(); await S.be.deleteGroup(g.id).catch(fail); }
 };
 async function exSave(ok) {
@@ -742,7 +742,7 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'newgf') {
     const name = v('name'); if (!name) return;
     sclose();
-    try { const id = await S.be.createGroup({ name, wa: '', note: '', baseH: 1, baseDate: iso(today()), members: Array.from({ length: 30 }, () => ({ name: '', uid: null })), memberUids: [], admins: [S.user.uid], createdAt: Date.now() }); S.gid = id; LS.set('gid', id); } catch (x) { fail(x); }
+    try { const nh = Math.max(1, Math.round(+v('h')) || 1); const id = await S.be.createGroup({ name, wa: '', note: '', baseH: nh, baseDate: iso(today()), members: Array.from({ length: 30 }, () => ({ name: '', uid: null })), memberUids: [], admins: [S.user.uid], createdAt: Date.now() }); S.gid = id; LS.set('gid', id); } catch (x) { fail(x); }
   }
 });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
