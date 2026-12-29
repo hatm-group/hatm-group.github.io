@@ -1,0 +1,23 @@
+name: Напоминания хатма
+on:
+  schedule:
+    - cron: '0 14 * * *'   # каждый день в 14:00 UTC (8:00 Чикаго, 20:00 Бишкек)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Только проверить, не отправлять (1 = да)'
+        default: '0'
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+        working-directory: .github/remind
+      - run: node remind.mjs
+        working-directory: .github/remind
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}

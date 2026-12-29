@@ -11,6 +11,7 @@ window.HATM = {
     messagingSenderId: "739728537415",
     appId: "1:739728537415:web:fb391567182210fba4fe62"
   },
+  vapidKey: "",   // Firebase → Project settings → Cloud Messaging → Web Push certificates
   devEmails: ["aigerimmbakasova@gmail.com"],
   contact: { phone: "+1 862 282 4379", email: "aigerimmbakasova@gmail.com" }
 };

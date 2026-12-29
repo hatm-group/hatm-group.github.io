@@ -54,6 +54,8 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  pushT: 'Включить напоминания', pushS: 'Телефон напомнит за 3 дня до конца хатма, в последний день и если джуз не отмечен.', pushOn: 'Напоминания включены 🔔', pushOff: 'Не получилось включить. Разреши уведомления для этого сайта в настройках телефона.',
+  pushIos: 'На iPhone напоминания работают, только если сайт добавлен на главный экран: «Поделиться» → «На экран „Домой“», потом открой «Хатм» с иконки.', pushNo: 'Этот браузер не поддерживает уведомления.', later: 'Позже',
   rem3: 'Осталось {0} дн. до конца хатма — не забудь прочитать и отметить джуз {1} 🤍', remLast: 'Сегодня последний день хатма! Прочитай и отметь джуз {0}', remLate: 'Срок прошёл: джуз {0} хатма №{1} не отмечен. Отметь, если прочитала, или напиши в чат группы.',
   remT: 'Напоминание в чат', remS: 'Список тех, кто ещё не отметил свой джуз — скопируй и отправь в WhatsApp-группу.',
   remMsg: 'Ассаламу алейкум! До конца хатма №{0} осталось дней: {1} (до {2}). Ещё не отметили свой джуз:', remLastMsg: 'Ассаламу алейкум! Сегодня последний день хатма №{0}. Ещё не отметили свой джуз:',
@@ -124,6 +126,8 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  pushT: 'Эскертмелерди күйгүзүү', pushS: 'Телефон хатм бүтөөрүнө 3 күн калганда, акыркы күнү жана пара белгиленбесе эскертет.', pushOn: 'Эскертмелер күйгүзүлдү 🔔', pushOff: 'Күйгүзүлгөн жок. Телефондун жөндөөлөрүнөн бул сайтка билдирмелерге уруксат бер.',
+  pushIos: 'iPhone\'до эскертмелер сайт башкы экранга кошулганда гана иштейт: «Бөлүшүү» → «Башкы экранга», анан «Хатм»ды иконкадан ач.', pushNo: 'Бул браузер билдирмелерди колдобойт.', later: 'Кийин',
   rem3: 'Хатмдын бүтүшүнө {0} күн калды — {1}-параны окуп, белгилөөнү унутпа 🤍', remLast: 'Бүгүн хатмдын акыркы күнү! {0}-параны окуп, белгилеп кой', remLate: 'Мөөнөт өттү: №{1} хатмдагы {0}-пара белгиленген эмес. Окусаң белгиле, же топтун чатына жаз.',
   remT: 'Чатка эскертүү', remS: 'Парасын азырынча белгилебегендердин тизмеси — көчүрүп, WhatsApp тобуна жөнөт.',
   remMsg: 'Ассалому алейкум! №{0} хатмдын бүтүшүнө {1} күн калды ({2} чейин). Парасын азырынча белгилей электер:', remLastMsg: 'Ассалому алейкум! Бүгүн №{0} хатмдын акыркы күнү. Парасын азырынча белгилей электер:',
@@ -264,7 +268,21 @@ async function firebaseBE(conf) {
     sendRequest: (g, uid, d) => F.setDoc(F.doc(db, 'groups', g, 'requests', uid), d),
     delRequest: (g, uid) => F.deleteDoc(F.doc(db, 'groups', g, 'requests', uid)),
     getMe: uid => F.getDoc(F.doc(db, 'users', uid)).then(s => s.exists() ? s.data() : {}),
-    saveMe: (uid, d) => F.setDoc(F.doc(db, 'users', uid), d, { merge: true })
+    saveMe: (uid, d) => F.setDoc(F.doc(db, 'users', uid), d, { merge: true }),
+    async pushSupported() { try { const M = await import(B + 'firebase-messaging.js'); return await M.isSupported(); } catch { return false; } },
+    async enablePush(uid, lang) {
+      const M = await import(B + 'firebase-messaging.js');
+      if (!(await M.isSupported())) return 'unsupported';
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return 'denied';
+      const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+      const token = await M.getToken(M.getMessaging(app), { vapidKey: CFG.vapidKey, serviceWorkerRegistration: reg });
+      if (!token) return 'denied';
+      await F.setDoc(F.doc(db, 'users', uid), { tokens: F.arrayUnion(token), lang }, { merge: true });
+      M.onMessage(M.getMessaging(app), p => toast((p.notification?.title || '') + ' — ' + (p.notification?.body || '')));
+      return 'ok';
+    },
+    async listenPush() { try { const M = await import(B + 'firebase-messaging.js'); if (await M.isSupported()) M.onMessage(M.getMessaging(app), p => toast((p.notification?.title || '') + ' — ' + (p.notification?.body || ''))); } catch { } }
   };
 }
 
@@ -322,7 +340,7 @@ async function init() {
     S.user = u; S.ready = true; S.groups = null; S.me = {}; S.declined = null; (S.un || []).forEach(f => f && f()); S.un = []; S.key = undefined;
     S.unG && S.unG(); S.unG = null; S.tab = 'home'; S.join = {};
     if (u) {
-      S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); }).catch(() => { });
+      S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); if (S.me.tokens?.length && S.be.listenPush) { S.be.listenPush(); if (S.me.lang !== L) S.be.saveMe(u.uid, { lang: L }).catch(() => { }); } }).catch(() => { });
       S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name)); onGroups(); }, () => { S.groups = []; render(); });
     }
     render();
@@ -453,12 +471,14 @@ function vHome(g) {
   const pend = pg ? `<div class="card excbox" style="margin-top:0">${esc(t('pendingShort', pg.name))} <button class="link" style="padding:4px" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>` : '';
   const todo = slots.filter(q => !(myHalf(g, q) ? isHalf(h, q, myHalf(g, q)) : isDone(h, q)) && !excOf(h, q));
   const remind = todo.length && dl <= 3 ? `<div class="card remind${dl <= 1 ? ' urgent' : ''}">${esc(dl <= 1 ? t('remLast', todo.map(q => juzOf(q, h)).join(', ')) : t('rem3', dl, todo.map(q => juzOf(q, h)).join(', ')))}</div>` : '';
+  const showPush = slots.length && S.be.mode === 'firebase' && CFG.vapidKey && !LS.get('pushHide', 0) && !(typeof Notification !== 'undefined' && Notification.permission === 'granted' && S.me.tokens?.length);
+  const pushCard = showPush ? `<div class="card"><h3>🔔 ${esc(t('pushT'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('pushS'))}</p><button class="btn" data-act="push">${esc(t('pushT'))}</button><div class="center"><button class="link" data-act="pushhide">${esc(t('later'))}</button></div></div>` : '';
   const anyPrev = [...S.marks.values()].some(m => m.h === h - 1);
   const miss = slots.filter(q => anyPrev && !(myHalf(g, q) ? isHalf(h - 1, q, myHalf(g, q)) : isDone(h - 1, q)) && !excOf(h - 1, q)).map(q => `<div class="card next late"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('remLate', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
   const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, hf = myHalf(g, p), d = hf ? isHalf(hh, p, hf) : isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
   const next = p ? `<div class="card next"><span class="chip">${juzOf(p, h + 1)}</span><div><b>${esc(t('next'))}</b><div class="muted small">${esc(t('from', fmt(startOf(g, h + 1))))}</div></div></div>` : '';
   const wa = safeUrl(g.wa) ? `<a class="btn wa" href="${esc(safeUrl(g.wa))}" target="_blank" rel="noopener">${WA}<span>${esc(t('waGroup'))}</span>›</a>` : '';
-  return sky('big', chips + top) + `<div class="wrap cols">${pend}${remind}${miss}${mine}${prog}${note}${ahead}${wa}</div>`;
+  return sky('big', chips + top) + `<div class="wrap cols">${pend}${remind}${miss}${mine}${prog}${note}${pushCard}${ahead}${wa}</div>`;
 }
 
 function vGroup(g) {
@@ -557,6 +577,7 @@ const A = {
     const g = curGroup(), mine = (S.groups || []).filter(x => myPos(x));
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(S.user.name || t('acc'))}</h3><p class="muted small" style="margin:0 0 16px">${esc(S.user.email || '')}${S.be.mode === 'demo' ? ' · demo' : ''}</p>
       ${mine.length > 1 ? `<label class="f">${esc(t('myGroups'))}</label><div class="list" style="margin-top:10px">${mine.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b></span>${x.id === g?.id ? '<span class="tag a">✓</span>' : ''}</button>`).join('')}</div>` : ''}
+      ${S.be.mode === 'firebase' && CFG.vapidKey ? `<button class="btn ghost" style="margin-bottom:8px" data-act="push">🔔 ${esc(t('pushT'))}</button>` : ''}
       <button class="btn ghost" style="margin-bottom:14px" data-act="joinmore">＋ ${esc(t('joinMore'))}</button>
       <label class="f">${esc(t('lang'))}</label><div style="margin:10px 0 16px">${langRow()}</div>
       ${standalone() ? '' : `<button class="btn ghost" data-act="instshow">${esc(t('instAcc'))}</button>`}<button class="btn line" data-act="logout">${esc(t('logout'))}</button>${foot()}`);
@@ -570,6 +591,16 @@ const A = {
   jg(el) { S.join = { gid: el.dataset.g }; S.declined = null; render(); window.scrollTo(0, 0); },
   jnew() { S.join.newForm = true; render(); },
   jback() { const J = S.join; if (J.newForm) J.newForm = false; else S.join = {}; render(); },
+  async push() {
+    const iosBrowser = isIos() && !standalone();
+    if (iosBrowser) { sheet(`<button class="x" data-act="close">✕</button><h3>🔔 ${esc(t('pushT'))}</h3><p>${esc(t('pushIos'))}</p><button class="btn" data-act="close">${esc(t('ok'))}</button>`); return; }
+    try {
+      const r = await S.be.enablePush(S.user.uid, L);
+      if (r === 'ok') { S.me.tokens = ['x']; LS.set('pushHide', 1); sclose(); toast(t('pushOn')); render(); }
+      else toast(t(r === 'unsupported' ? 'pushNo' : 'pushOff'));
+    } catch (e) { console.error(e); toast(t('pushOff')); }
+  },
+  pushhide() { LS.set('pushHide', 1); render(); },
   skipjoin() { S.skipJoin = true; render(); },
   jcancel() { S.joinMore = false; S.join = {}; render(); },
   joinmore() { sclose(); S.joinMore = true; S.join = {}; render(); window.scrollTo(0, 0); },
