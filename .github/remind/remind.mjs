@@ -1,10 +1,10 @@
 // Хатм — ежедневные напоминания. Запускается GitHub Actions раз в день.
-// Ключ сервисного аккаунта Firebase берётся из секрета FIREBASE_SA.
+// Доступ к Firebase — без ключей, через Workload Identity Federation (google-github-actions/auth).
 import admin from 'firebase-admin';
 
 const SITE = 'https://hatm-group.github.io/';
 const DRY = process.env.DRY_RUN === '1';
-admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
+admin.initializeApp({ credential: process.env.FIREBASE_SA ? admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) : admin.credential.applicationDefault(), projectId: 'hatm-group' });
 const db = admin.firestore();
 
 // даты — как в приложении (календарные периоды 1–10, 11–20, 21–конец месяца)
