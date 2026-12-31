@@ -1,0 +1,27 @@
+name: Админ-задачи
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'inspect или import'
+        default: 'inspect'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/739728537415/locations/global/workloadIdentityPools/github/providers/hatm
+          service_account: firebase-adminsdk-fbsvc@hatm-group.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+        working-directory: .github/remind
+      - run: node admin.mjs
+        working-directory: .github/remind
+        env:
+          TASK: ${{ github.event.inputs.task }}
