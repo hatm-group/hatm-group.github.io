@@ -54,6 +54,9 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  gateT: 'Включи напоминания', gateS: 'Чтобы не пропустить свой джуз, приложение напомнит за 3 дня до конца хатма, в последний день и если джуз не отмечен. Нажми кнопку и выбери «Разрешить».',
+  gateBtn: 'Включить уведомления', gateIosT: 'Сначала добавь «Хатм» на главный экран', gateIos: 'На iPhone уведомления работают только из приложения на главном экране:\n1. Нажми «Поделиться» внизу Safari\n2. Выбери «На экран „Домой“»\n3. Открой «Хатм» с новой иконки — там включишь уведомления.',
+  gateDenied: 'Уведомления запрещены в настройках. Открой Настройки телефона → Уведомления → «Хатм» (или настройки сайта в браузере) и разреши их.', gateSkip: 'Продолжить без уведомлений',
   pushT: 'Включить напоминания', pushS: 'Телефон напомнит за 3 дня до конца хатма, в последний день и если джуз не отмечен.', pushOn: 'Напоминания включены 🔔', pushOff: 'Не получилось включить. Разреши уведомления для этого сайта в настройках телефона.',
   pushIos: 'На iPhone напоминания работают, только если сайт добавлен на главный экран: «Поделиться» → «На экран „Домой“», потом открой «Хатм» с иконки.', pushNo: 'Этот браузер не поддерживает уведомления.', later: 'Позже',
   rem3: 'Осталось {0} дн. до конца хатма — не забудь прочитать и отметить джуз {1} 🤍', remLast: 'Сегодня последний день хатма! Прочитай и отметь джуз {0}', remLate: 'Срок прошёл: джуз {0} хатма №{1} не отмечен. Отметь, если прочитала, или напиши в чат группы.',
@@ -126,6 +129,9 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  gateT: 'Эскертмелерди күйгүзүү', gateS: 'Параңды өткөрүп жибербеш үчүн тиркеме хатм бүтөөрүнө 3 күн калганда, акыркы күнү жана пара белгиленбесе эскертет. Баскычты басып, «Уруксат берүү» дегенди танда.',
+  gateBtn: 'Билдирмелерди күйгүзүү', gateIosT: 'Адегенде «Хатм»ды башкы экранга кош', gateIos: 'iPhone\'до билдирмелер башкы экрандагы тиркемеден гана иштейт:\n1. Safari\'дин ылдыйкы «Бөлүшүү» баскычын бас\n2. «Башкы экранга» дегенди танда\n3. «Хатм»ды жаңы иконкадан ач — ошол жерден билдирмелерди күйгүзөсүң.',
+  gateDenied: 'Билдирмелерге тыюу салынган. Телефондун Жөндөөлөрү → Билдирмелер → «Хатм» (же браузердеги сайттын жөндөөлөрү) аркылуу уруксат бер.', gateSkip: 'Билдирмесиз улантуу',
   pushT: 'Эскертмелерди күйгүзүү', pushS: 'Телефон хатм бүтөөрүнө 3 күн калганда, акыркы күнү жана пара белгиленбесе эскертет.', pushOn: 'Эскертмелер күйгүзүлдү 🔔', pushOff: 'Күйгүзүлгөн жок. Телефондун жөндөөлөрүнөн бул сайтка билдирмелерге уруксат бер.',
   pushIos: 'iPhone\'до эскертмелер сайт башкы экранга кошулганда гана иштейт: «Бөлүшүү» → «Башкы экранга», анан «Хатм»ды иконкадан ач.', pushNo: 'Бул браузер билдирмелерди колдобойт.', later: 'Кийин',
   rem3: 'Хатмдын бүтүшүнө {0} күн калды — {1}-параны окуп, белгилөөнү унутпа 🤍', remLast: 'Бүгүн хатмдын акыркы күнү! {0}-параны окуп, белгилеп кой', remLate: 'Мөөнөт өттү: №{1} хатмдагы {0}-пара белгиленген эмес. Окусаң белгиле, же топтун чатына жаз.',
@@ -340,6 +346,7 @@ async function init() {
     S.user = u; S.ready = true; S.groups = null; S.me = {}; S.declined = null; (S.un || []).forEach(f => f && f()); S.un = []; S.key = undefined;
     S.unG && S.unG(); S.unG = null; S.tab = 'home'; S.join = {};
     if (u) {
+      if (S.be.pushSupported) S.be.pushSupported().then(ok => { if (!ok) { S.pushOk = false; render(); } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') S.be.enablePush(u.uid, L).then(r => { if (r === 'ok') { S.me.tokens = S.me.tokens?.length ? S.me.tokens : ['x']; render(); } }).catch(() => { }); });
       S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); if (S.me.tokens?.length && S.be.listenPush) { S.be.listenPush(); if (S.me.lang !== L) S.be.saveMe(u.uid, { lang: L }).catch(() => { }); } }).catch(() => { });
       S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name)); onGroups(); }, () => { S.groups = []; render(); });
     }
@@ -380,6 +387,7 @@ function render() {
   const g = curGroup();
   const inAny = (S.groups || []).some(x => myPos(x));
   if (!g || S.joinMore || (!inAny && !S.skipJoin && S.groups.length && !S.me.pending)) { a.innerHTML = vJoin(); return; }
+  if (pushGate(g)) { a.innerHTML = vPushGate(); return; }
   if (S.tab === 'admin' && !isAdm(g)) S.tab = 'home';
   a.innerHTML = ({ home: vHome, group: vGroup, stats: vStats, admin: vAdmin })[S.tab](g) + tabs(g);
 }
@@ -446,6 +454,20 @@ function vJoin() {
   return head + `<div class="wrap narrow">${body}${foot()}</div>`;
 }
 
+function pushGate(g) {
+  if (S.be.mode !== 'firebase' || !CFG.vapidKey || S.pushSkip || !mySlots(g).length) return false;
+  if (S.me.tokens?.length) return false;
+  if (S.pushOk === false) return false; // браузер не поддерживает
+  return true;
+}
+function vPushGate() {
+  const iosBrowser = isIos() && !standalone();
+  const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+  const body = iosBrowser ? `<h3 style="color:var(--ink);font-size:20px;margin:0 0 10px">${esc(t('gateIosT'))}</h3><p style="white-space:pre-line">${esc(t('gateIos'))}</p>`
+    : denied ? `<h3 style="color:var(--ink);font-size:20px;margin:0 0 10px">🔔 ${esc(t('gateT'))}</h3><p>${esc(t('gateDenied'))}</p><button class="btn" data-act="gatego">${esc(t('gateBtn'))}</button>`
+    : `<h3 style="color:var(--ink);font-size:20px;margin:0 0 10px">🔔 ${esc(t('gateT'))}</h3><p>${esc(t('gateS'))}</p><button class="btn" data-act="gatego">${esc(t('gateBtn'))}</button>`;
+  return `<section class="langscr">${ART}<div class="lbox" style="text-align:left;max-width:380px"><div class="llogo">${LOGO}</div>${body}<div class="center"><button class="link" data-act="gateskip">${esc(t('gateSkip'))}</button></div></div></section>`;
+}
 function vHome(g) {
   const h = curH(g), dl = daysLeft(g), done = cntDone(g, h), tot = cntNamed(g) || 30;
   const top = `<h1>${esc(t('hatmN', h))}</h1><div class="sub">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}</div><span class="pill${dl <= 2 ? ' gold' : ''}">${esc(dl === 1 ? t('lastDay') : t('daysLeft', dl))}</span>`;
@@ -471,8 +493,8 @@ function vHome(g) {
   const pend = pg ? `<div class="card excbox" style="margin-top:0">${esc(t('pendingShort', pg.name))} <button class="link" style="padding:4px" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>` : '';
   const todo = slots.filter(q => !(myHalf(g, q) ? isHalf(h, q, myHalf(g, q)) : isDone(h, q)) && !excOf(h, q));
   const remind = todo.length && dl <= 3 ? `<div class="card remind${dl <= 1 ? ' urgent' : ''}">${esc(dl <= 1 ? t('remLast', todo.map(q => juzOf(q, h)).join(', ')) : t('rem3', dl, todo.map(q => juzOf(q, h)).join(', ')))}</div>` : '';
-  const showPush = slots.length && S.be.mode === 'firebase' && CFG.vapidKey && !LS.get('pushHide', 0) && !(typeof Notification !== 'undefined' && Notification.permission === 'granted' && S.me.tokens?.length);
-  const pushCard = showPush ? `<div class="card"><h3>🔔 ${esc(t('pushT'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('pushS'))}</p><button class="btn" data-act="push">${esc(t('pushT'))}</button><div class="center"><button class="link" data-act="pushhide">${esc(t('later'))}</button></div></div>` : '';
+  const showPush = slots.length && S.be.mode === 'firebase' && CFG.vapidKey && !(typeof Notification !== 'undefined' && Notification.permission === 'granted' && S.me.tokens?.length);
+  const pushCard = showPush ? `<div class="card"><h3>🔔 ${esc(t('pushT'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('pushS'))}</p><button class="btn" data-act="push">${esc(t('pushT'))}</button></div>` : '';
   const anyPrev = [...S.marks.values()].some(m => m.h === h - 1);
   const miss = slots.filter(q => anyPrev && !(myHalf(g, q) ? isHalf(h - 1, q, myHalf(g, q)) : isDone(h - 1, q)) && !excOf(h - 1, q)).map(q => `<div class="card next late"><span class="chip">${juzOf(q, h - 1)}</span><div style="flex:1"><b class="small">${esc(t('remLate', juzOf(q, h - 1), h - 1))}</b></div><button class="btn ghost" style="width:auto;padding:9px 12px;font-size:14px" data-act="markh" data-h="${h - 1}" data-p="${q}">${esc(t('mark'))}</button></div>`).join('');
   const ahead = p ? `<div class="card"><h3>${esc(t('ahead'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('aheadNote'))}</p>${[1, 2, 3, 4].flatMap(k => slots.map(p => [k, p])).map(([k, p]) => { const hh = h + k, hf = myHalf(g, p), d = hf ? isHalf(hh, p, hf) : isDone(hh, p); return `<div class="arow"><span class="chip">${juzOf(p, hh)}</span><div style="flex:1"><b>${esc(t('juz', juzOf(p, hh)))}</b><div class="muted small">${esc(t('hatmN', hh))} · ${esc(t('from', fmt(startOf(g, hh))))}</div></div><button class="abtn${d ? ' on' : ''}" data-act="markh" data-h="${hh}" data-p="${p}">${d ? CK + esc(t('marked')) : esc(t('mark'))}</button></div>`; }).join('')}</div>` : '';
@@ -600,6 +622,15 @@ const A = {
       else toast(t(r === 'unsupported' ? 'pushNo' : 'pushOff'));
     } catch (e) { console.error(e); toast(t('pushOff')); }
   },
+  async gatego() {
+    try {
+      const r = await S.be.enablePush(S.user.uid, L);
+      if (r === 'ok') { S.me.tokens = ['x']; toast(t('pushOn')); render(); }
+      else if (r === 'unsupported') { S.pushOk = false; toast(t('pushNo')); render(); }
+      else { render(); toast(t('pushOff')); }
+    } catch (e) { console.error(e); toast(t('pushOff')); }
+  },
+  gateskip() { S.pushSkip = true; render(); },
   pushhide() { LS.set('pushHide', 1); render(); },
   skipjoin() { S.skipJoin = true; render(); },
   jcancel() { S.joinMore = false; S.join = {}; render(); },
