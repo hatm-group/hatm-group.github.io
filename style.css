@@ -5,7 +5,8 @@
   --r:20px; --sh:0 1px 2px rgba(44,31,41,.05),0 6px 20px rgba(44,31,41,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
+html,body{margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}
+input,select,textarea{font-size:16px}
 body{font:16px/1.45 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}

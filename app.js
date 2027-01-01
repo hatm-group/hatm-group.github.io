@@ -843,5 +843,9 @@ function instSheet() {
 }
 function instLater() { if (standalone() || LS.get('instSeen', 0)) return; setTimeout(() => { if ($('#sheet').hidden && !standalone()) instSheet(); }, 5000); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) sclose(); });
+// без масштабирования: щипок и двойной тап не увеличивают страницу
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+{ let last = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - last < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); last = n; }, { passive: false }); }
 document.documentElement.lang = L; document.title = t('app');
 render(); init(); if (S.langSet) instLater();
