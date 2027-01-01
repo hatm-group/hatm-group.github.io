@@ -24,7 +24,7 @@ if (TASK === 'import') {
     { hatm: 1, marks: [[1, 1], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12], [1, 13], [1, 14], [1, 16], [1, 18], [1, 24], [2, 1], [3, 1]] }
   ];
   for (const set of SETS) {
-    const found = groups.filter(d => curH(d.data()) === set.hatm && (d.data().members || []).some(x => x && x.name));
+    const found = groups.filter(d => [set.hatm, set.hatm + 1].includes(curH(d.data())) && (d.data().members || []).some(x => x && x.name));
     if (found.length !== 1) { console.log(`SKIP hatm ${set.hatm}: groups found ${found.length}`); continue; }
     const gd = found[0], m = gd.data().members;
     let n = 0;
