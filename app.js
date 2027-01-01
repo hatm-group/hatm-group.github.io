@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  manyHint: 'Если у тебя в этой группе несколько джузов — нажми «Это я» только один раз: все места с твоим именем привяжутся сами.',
   gateT: 'Включи напоминания', gateS: 'Чтобы не пропустить свой джуз, приложение напомнит за 3 дня до конца хатма, в последний день и если джуз не отмечен. Нажми кнопку и выбери «Разрешить».',
   gateBtn: 'Включить уведомления', gateIosT: 'Сначала добавь «Хатм» на главный экран', gateIos: 'На iPhone уведомления работают только из приложения на главном экране:\n1. Нажми «Поделиться» внизу Safari\n2. Выбери «На экран „Домой“»\n3. Открой «Хатм» с новой иконки — там включишь уведомления.',
   gateDenied: 'Уведомления запрещены в настройках. Открой Настройки телефона → Уведомления → «Хатм» (или настройки сайта в браузере) и разреши их.', gateSkip: 'Продолжить без уведомлений',
@@ -129,6 +130,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  manyHint: 'Бул топто бир нече параң болсо — «Бул мен» дегенди бир эле жолу бас: атың жазылган бардык орундар өзү байланат.',
   gateT: 'Эскертмелерди күйгүзүү', gateS: 'Параңды өткөрүп жибербеш үчүн тиркеме хатм бүтөөрүнө 3 күн калганда, акыркы күнү жана пара белгиленбесе эскертет. Баскычты басып, «Уруксат берүү» дегенди танда.',
   gateBtn: 'Билдирмелерди күйгүзүү', gateIosT: 'Адегенде «Хатм»ды башкы экранга кош', gateIos: 'iPhone\'до билдирмелер башкы экрандагы тиркемеден гана иштейт:\n1. Safari\'дин ылдыйкы «Бөлүшүү» баскычын бас\n2. «Башкы экранга» дегенди танда\n3. «Хатм»ды жаңы иконкадан ач — ошол жерден билдирмелерди күйгүзөсүң.',
   gateDenied: 'Билдирмелерге тыюу салынган. Телефондун Жөндөөлөрү → Билдирмелер → «Хатм» (же браузердеги сайттын жөндөөлөрү) аркылуу уруксат бер.', gateSkip: 'Билдирмесиз улантуу',
@@ -443,7 +445,7 @@ function vJoin() {
     const g = S.groups.find(x => x.id === J.gid);
     const backBtn = gs.length > 1 || more ? `<button class="back" data-act="jback">${esc(t('back'))}</button>` : '';
     if (!J.newForm) {
-      body += backBtn + `<h3 style="margin:0 4px 4px;font-size:19px">${esc(g.name)}</h3><p class="muted small" style="margin:0 4px 12px">${esc(t('pickName'))}</p><div class="list">` +
+      body += backBtn + `<h3 style="margin:0 4px 4px;font-size:19px">${esc(g.name)}</h3><p class="muted small" style="margin:0 4px 4px">${esc(t('pickName'))}</p><p class="muted small" style="margin:0 4px 12px">${esc(t('manyHint'))}</p><div class="list">` +
         g.members.map((m, i) => m.name ? `<div class="li"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name)}</b></span>${(isSplit(m) ? m.uid && m.uid2 : m.uid) ? `<small class="muted">${esc(t('taken'))}</small>` : `<button class="btn ghost" style="width:auto;padding:8px 14px;font-size:14px" data-act="claim" data-p="${i + 1}">${esc(t('itsMe'))}</button>`}</div>` : '').join('') +
         `</div><button class="btn line" data-act="jnew">${esc(t('notInList'))}</button>`;
     } else {
