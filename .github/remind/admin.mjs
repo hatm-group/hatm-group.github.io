@@ -17,6 +17,11 @@ for (const gd of groups) {
   console.log(`GROUP ${gd.id} | current hatm ${curH(g)} | names ${m.filter(x => x && x.name).length} | linked ${m.filter(x => x && (x.uid || x.uid2)).length} | marks ${marks}`);
 }
 
+if (TASK === 'rename') {
+  const MAP = { 'Куран Хатм 2-топ': 'Куран хатым 2-топ', 'Kuran Hatm 2': 'Куран хатым 3-топ' };
+  for (const gd of groups) { const nm = (gd.data().name || '').trim(); if (MAP[nm]) { await gd.ref.update({ name: MAP[nm] }); console.log(`RENAMED ${gd.id}`); } }
+}
+
 if (TASK === 'import') {
   // Зелёные клетки из таблиц: [номер хатма, номер места]. Группа определяется по текущему номеру хатма.
   const SETS = [

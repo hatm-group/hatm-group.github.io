@@ -348,7 +348,7 @@ async function init() {
     if (u) {
       if (S.be.pushSupported) S.be.pushSupported().then(ok => { if (!ok) { S.pushOk = false; render(); } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') S.be.enablePush(u.uid, L).then(r => { if (r === 'ok') { S.me.tokens = S.me.tokens?.length ? S.me.tokens : ['x']; render(); } }).catch(() => { }); });
       S.be.getMe(u.uid).then(m => { S.me = m || {}; checkPending(); render(); if (S.me.tokens?.length && S.be.listenPush) { S.be.listenPush(); if (S.me.lang !== L) S.be.saveMe(u.uid, { lang: L }).catch(() => { }); } }).catch(() => { });
-      S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name)); onGroups(); }, () => { S.groups = []; render(); });
+      S.unG = S.be.watchGroups(gs => { S.groups = gs.map(x => normG(x.id, x)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); onGroups(); }, () => { S.groups = []; render(); });
     }
     render();
   });

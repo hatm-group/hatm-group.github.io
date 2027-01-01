@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'inspect или import'
+        description: 'inspect, import или rename'
         default: 'inspect'
 permissions:
   contents: read
