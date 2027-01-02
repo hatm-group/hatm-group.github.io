@@ -567,6 +567,7 @@ function vAdmin(g) {
     ${(() => { const rc = regCount(g), f = S.regF || 'all'; return `<div class="seg"><button data-act="regf" data-v="all" class="${f === 'all' ? 'on' : ''}">${esc(t('regAll'))}</button><button data-act="regf" data-v="yes" class="${f === 'yes' ? 'on' : ''}">${esc(t('regYes'))} · ${rc.y}</button><button data-act="regf" data-v="no" class="${f === 'no' ? 'on' : ''}">${esc(t('regNo'))} · ${rc.n}</button></div>${f === 'no' && rc.n ? `<button class="btn ghost" style="margin-bottom:10px" data-act="reglist">${esc(t('regCopy'))}</button>` : ''}`; })()}
     <div class="list">${g.members.map((m, i) => { const r = regState(m), f = S.regF || 'all'; if (f === 'yes' && r !== 'yes') return ''; if (f === 'no' && !(r === 'no' || r === 'half')) return ''; return `<button class="li" data-act="mem" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name || '—')}${m.uid && g.admins.includes(m.uid) ? ` <span class="tag a">${esc(t('admin'))}</span>` : ''}</b><small>${!m.name ? esc(t('free')) : r === 'half' ? esc(t('regHalf')) : esc(r === 'yes' ? t('inApp') : t('notInApp'))}</small></span>${r === 'yes' ? '<span class="st ok" style="width:22px;height:22px">' + CK + '</span>' : ''}<span class="muted">›</span></button>`; }).join('')}</div>
     <button class="btn ghost" data-act="bulk">${esc(t('bulk'))}</button>
+    <div class="card"><h3>${esc(t('lang'))}</h3>${langRow()}</div>
     <button class="btn line" style="margin-top:8px" data-act="settings">${esc(t('settings'))}</button>
     ${dev}
   </div>`;
