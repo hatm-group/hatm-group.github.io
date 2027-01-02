@@ -54,6 +54,7 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  asImg: 'Отправить как таблицу (картинка)', asImgS: 'Откроется меню телефона — выбери WhatsApp и группу.', imgSave: 'Нажми и удерживай картинку, чтобы сохранить или поделиться.', imgDl: 'Скачать картинку',
   regAll: 'Все', regYes: 'Вошли', regNo: 'Ещё не вошли', regHalf: 'вошла одна из двух', regOf: 'вошли {0} из {1}',
   regCopy: 'Напоминание тем, кто не вошёл', regMsg: 'Ассаламу алейкум! Ещё не вошли в приложение «Хатм» ({0}):', regFoot: 'Пожалуйста, войдите по ссылке, найдите своё имя и нажмите «Это я» 🤍', regNone: 'Все вошли — машаллах!',
   manyHint: 'Если у тебя в этой группе несколько джузов — нажми «Это я» только один раз: все места с твоим именем привяжутся сами.',
@@ -132,6 +133,7 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  asImg: 'Таблица (сүрөт) катары жөнөтүү', asImgS: 'Телефондун менюсу ачылат — WhatsApp\'ты жана топту танда.', imgSave: 'Сактоо же бөлүшүү үчүн сүрөттү басып кармап тур.', imgDl: 'Сүрөттү жүктөө',
   regAll: 'Баары', regYes: 'Кирди', regNo: 'Кире элек', regHalf: 'экөөнүн бирөө кирди', regOf: '{1} ичинен {0} кирди',
   regCopy: 'Кире электерге эскертүү', regMsg: 'Ассалому алейкум! «Хатм» тиркемесине азырынча кире электер ({0}):', regFoot: 'Сураныч, шилтеме аркылуу кирип, атыңызды таап, «Бул мен» дегенди басыңыз 🤍', regNone: 'Баары кирди — машаллах!',
   manyHint: 'Бул топто бир нече параң болсо — «Бул мен» дегенди бир эле жолу бас: атың жазылган бардык орундар өзү байланат.',
@@ -712,8 +714,8 @@ const A = {
   // админ
   list(el) {
     const g = curGroup(), cur = el.dataset.w === 'cur', h = curH(g) + (cur ? 0 : 1), txt = listText(g, h, cur);
-    S.listTxt = txt;
-    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(cur ? 'copyCur' : 'copyNext'))}</h3><textarea class="inp" readonly style="min-height:260px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendWa'))}</span>›</a>`);
+    S.listTxt = txt; S.listImg = { h, cur };
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(cur ? 'copyCur' : 'copyNext'))}</h3><button class="btn gold" style="margin:10px 0 0" data-act="listimg">🖼 ${esc(t('asImg'))}</button><p class="muted small" style="margin:6px 2px 0">${esc(t('asImgS'))}</p><textarea class="inp" readonly style="min-height:260px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendWa'))}</span>›</a>`);
   },
   regf(el) { S.regF = el.dataset.v; render(); },
   reglist() {
@@ -736,6 +738,16 @@ const A = {
     const txt = !left.length && !sub.length ? t('remNone') : [head, ...left, ...(sub.length ? ['', t('remSub'), ...sub] : []), '', t('remFoot'), location.origin + location.pathname].join('\n');
     S.listTxt = txt;
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('remT'))}</h3><textarea class="inp" readonly style="min-height:280px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>`);
+  },
+  async listimg() {
+    const g = curGroup(), { h, cur } = S.listImg || { h: curH(g), cur: true };
+    try {
+      const blob = await tableImage(g, h, cur);
+      const file = new File([blob], `hatm-${h}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      const url = URL.createObjectURL(blob);
+      sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('asImg'))}</h3><img src="${url}" alt="" style="width:100%;border-radius:14px;margin:10px 0;box-shadow:var(--sh)"><p class="muted small">${esc(t('imgSave'))}</p><a class="btn" href="${url}" download="hatm-${h}.png">${esc(t('imgDl'))}</a>`);
+    } catch (e) { if (e && e.name === 'AbortError') return; fail(e); }
   },
   cplist() { copyText(S.listTxt || ''); },
   async appr(el) {
@@ -794,6 +806,49 @@ const A = {
   newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><label class="f">${esc(t('gH'))}</label><input class="inp" name="h" type="number" min="1" max="9999" value="1"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
   async delg(el) { const g = curGroup(); if (!el.dataset.ok) { el.dataset.ok = 1; el.textContent = t('delQ', g.name); return; } sclose(); await S.be.deleteGroup(g.id).catch(fail); }
 };
+async function tableImage(g, h, marks) {
+  try { await document.fonts.load('600 28px Rubik'); await document.fonts.load('400 28px Rubik'); } catch { }
+  const rows = g.members.map((m, i) => ({ p: i + 1, m })).filter(r => r.m.name);
+  const S2 = 2, W = 760, RH = 52, HEAD = 170, TH = 50, PAD = 28, H = HEAD + TH + rows.length * RH + 90;
+  const c = document.createElement('canvas'); c.width = W * S2; c.height = H * S2;
+  const x = c.getContext('2d'); x.scale(S2, S2);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const N1 = css('--n1') || '#2a1a2c', N2 = css('--n2') || '#4b2a4a', ACC = css('--acc') || '#a5577a', SOFT = css('--soft') || '#f6eaf0', GOLD = css('--gold') || '#d9a752', INK = css('--ink') || '#2c1f29', MUT = css('--mut') || '#86757f', BG = css('--bg') || '#f8f3f4';
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
+  const gr = x.createLinearGradient(0, 0, 0, HEAD); gr.addColorStop(0, N1); gr.addColorStop(1, N2); x.fillStyle = gr; x.fillRect(0, 0, W, HEAD);
+  x.fillStyle = '#f3dcae'; x.beginPath(); x.arc(W - 70, 56, 22, 0, Math.PI * 2); x.fill(); x.fillStyle = N1; x.beginPath(); x.arc(W - 60, 48, 20, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.font = '600 24px Rubik, sans-serif'; x.fillText(g.name, PAD, 48);
+  x.font = '700 40px Rubik, sans-serif'; x.fillText(t('hatmN', h), PAD, 100);
+  x.font = '400 22px Rubik, sans-serif'; x.globalAlpha = .85; x.fillText(`${fmt(startOf(g, h))} — ${fmt(endOf(g, h))}`, PAD, 136); x.globalAlpha = 1;
+  if (marks) { const done = cntDone(g, h), tot = cntNamed(g) || 30, tx = `${done} / ${tot}`; x.font = '700 30px Rubik, sans-serif'; const tw = x.measureText(tx).width; x.fillStyle = GOLD; x.fillText(tx, W - PAD - tw, 136); }
+  let y = HEAD + 16;
+  x.fillStyle = MUT; x.font = '600 18px Rubik, sans-serif';
+  x.fillText('№', PAD, y + 22); x.fillText(t('name'), PAD + 56, y + 22); x.fillText(t('juzW'), W - PAD - (marks ? 190 : 80), y + 22); if (marks) x.fillText('✓', W - PAD - 40, y + 22);
+  y += TH - 10;
+  rows.forEach((r, k) => {
+    const d = marks && isDone(h, r.p), ex = marks && !d && excOf(h, r.p), half = marks && !d && isSplit(r.m) && (isHalf(h, r.p, 1) || isHalf(h, r.p, 2));
+    x.fillStyle = k % 2 ? BG : '#ffffff'; x.fillRect(PAD - 12, y, W - 2 * PAD + 24, RH);
+    x.fillStyle = MUT; x.font = '400 20px Rubik, sans-serif'; x.fillText(String(r.p), PAD, y + 33);
+    x.fillStyle = INK; x.font = '500 21px Rubik, sans-serif';
+    let nm = r.m.name; const maxW = W - PAD * 2 - 56 - (marks ? 220 : 110);
+    while (x.measureText(nm).width > maxW && nm.length > 3) nm = nm.slice(0, -2);
+    if (nm !== r.m.name) nm = nm.trim() + '…';
+    x.fillText(nm, PAD + 56, y + 33);
+    const jx = W - PAD - (marks ? 190 : 80);
+    x.fillStyle = SOFT; x.beginPath(); x.roundRect(jx - 6, y + 11, 54, 30, 15); x.fill();
+    x.fillStyle = ACC; x.font = '600 19px Rubik, sans-serif'; const js = String(juzOf(r.p, h)); x.fillText(js, jx + 21 - x.measureText(js).width / 2, y + 33);
+    if (marks) {
+      const cx = W - PAD - 30, cy = y + RH / 2;
+      if (d) { x.fillStyle = GOLD; x.beginPath(); x.arc(cx, cy, 15, 0, Math.PI * 2); x.fill(); x.strokeStyle = N1; x.lineWidth = 3; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx - 7, cy); x.lineTo(cx - 2, cy + 5); x.lineTo(cx + 7, cy - 5); x.stroke(); }
+      else if (half) { x.fillStyle = '#f3dcae'; x.beginPath(); x.arc(cx, cy, 15, 0, Math.PI * 2); x.fill(); x.fillStyle = N1; x.font = '700 15px Rubik, sans-serif'; x.fillText('½', cx - 6, cy + 5); }
+      else if (ex) { x.fillStyle = MUT; x.font = '600 20px Rubik, sans-serif'; x.fillText('–', cx - 5, cy + 7); }
+      else { x.strokeStyle = '#ddd0d6'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 14, 0, Math.PI * 2); x.stroke(); }
+    }
+    y += RH;
+  });
+  x.fillStyle = MUT; x.font = '400 18px Rubik, sans-serif'; x.fillText(location.host, PAD, y + 44);
+  return await new Promise(res => c.toBlob(res, 'image/png'));
+}
 function memSheet() {
   const g = curGroup(), p = S.memP, m = g?.members[p - 1]; if (!m) return;
   const ch = curH(g), split = isSplit(m);
