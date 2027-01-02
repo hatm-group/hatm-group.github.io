@@ -65,7 +65,7 @@ ru: {
   pushIos: 'На iPhone напоминания работают, только если сайт добавлен на главный экран: «Поделиться» → «На экран „Домой“», потом открой «Хатм» с иконки.', pushNo: 'Этот браузер не поддерживает уведомления.', later: 'Позже',
   rem3: 'Осталось {0} дн. до конца хатма — не забудь прочитать и отметить джуз {1} 🤍', remLast: 'Сегодня последний день хатма! Прочитай и отметь джуз {0}', remLate: 'Срок прошёл: джуз {0} хатма №{1} не отмечен. Отметь, если прочитала, или напиши в чат группы.',
   remT: 'Напоминание в чат', remS: 'Список тех, кто ещё не отметил свой джуз — скопируй и отправь в WhatsApp-группу.',
-  remMsg: 'Ассаламу алейкум! До конца хатма №{0} осталось дней: {1} (до {2}). Ещё не отметили свой джуз:', remLastMsg: 'Ассаламу алейкум! Сегодня последний день хатма №{0}. Ещё не отметили свой джуз:',
+  remMsg: 'Ассаламу алейкум! До конца хатма №{0} осталось дней: {1} (до {2}). ✅ — уже прочитали, остальные, пожалуйста, прочитайте свой джуз:', remLastMsg: 'Ассаламу алейкум! Сегодня последний день хатма №{0}. ✅ — уже прочитали, остальные, пожалуйста, прочитайте свой джуз:', remSubShort: 'нужна замена',
   remSub: 'Нужна замена (не могут читать):', remFoot: 'Пожалуйста, прочитайте и отметьте в приложении 🤍', remNone: 'Все отметили — машаллах!',
   skipJoin: 'Пропустить — я только управляю группами',
   findMe: 'Найти себя в списке', pickMe: 'Где твоё имя в списке?', linked: 'Готово! Это место привязано к тебе',
@@ -144,7 +144,7 @@ ky: {
   pushIos: 'iPhone\'до эскертмелер сайт башкы экранга кошулганда гана иштейт: «Бөлүшүү» → «Башкы экранга», анан «Хатм»ды иконкадан ач.', pushNo: 'Бул браузер билдирмелерди колдобойт.', later: 'Кийин',
   rem3: 'Хатмдын бүтүшүнө {0} күн калды — {1}-параны окуп, белгилөөнү унутпа 🤍', remLast: 'Бүгүн хатмдын акыркы күнү! {0}-параны окуп, белгилеп кой', remLate: 'Мөөнөт өттү: №{1} хатмдагы {0}-пара белгиленген эмес. Окусаң белгиле, же топтун чатына жаз.',
   remT: 'Чатка эскертүү', remS: 'Парасын азырынча белгилебегендердин тизмеси — көчүрүп, WhatsApp тобуна жөнөт.',
-  remMsg: 'Ассалому алейкум! №{0} хатмдын бүтүшүнө {1} күн калды ({2} чейин). Парасын азырынча белгилей электер:', remLastMsg: 'Ассалому алейкум! Бүгүн №{0} хатмдын акыркы күнү. Парасын азырынча белгилей электер:',
+  remMsg: 'Ассалому алейкум! №{0} хатмдын бүтүшүнө {1} күн калды ({2} чейин). ✅ — окуп бүткөндөр, калгандар параңыздарды окуп коюңуздар:', remLastMsg: 'Ассалому алейкум! Бүгүн №{0} хатмдын акыркы күнү. ✅ — окуп бүткөндөр, калгандар параңыздарды окуп коюңуздар:', remSubShort: 'алмаштыруу керек',
   remSub: 'Алмаштыруу керек (окуй албайт):', remFoot: 'Сураныч, окуп, тиркемеден белгилеп коюңуздар 🤍', remNone: 'Баары белгилеп бүттү — машаллах!',
   skipJoin: 'Өткөрүп жиберүү — мен топторду гана башкарам',
   findMe: 'Тизмеден өзүмдү табуу', pickMe: 'Сенин атың тизменин кайсы жеринде?', linked: 'Даяр! Бул орун сага байланды',
@@ -727,15 +727,19 @@ const A = {
   },
   remlist() {
     const g = curGroup(), h = curH(g), dl = daysLeft(g);
-    const left = [], sub = [];
+    const rows = []; let left = 0;
     g.members.forEach((m, i) => {
-      const p = i + 1; if (!m.name || isDone(h, p)) return;
-      const x = excOf(h, p);
-      if (isSplit(m)) { [1, 2].forEach(k => { if (!isHalf(h, p, k)) left.push(`• ${halfName(m, k)} — ${t('juz', juzOf(p, h))} (${t(k === 1 ? 'half1' : 'half2')})`); }); return; }
-      if (x && !x.ok) sub.push(`• ${m.name} — ${t('juz', juzOf(p, h))}`); else left.push(`• ${m.name} — ${t('juz', juzOf(p, h))}`);
+      const p = i + 1; if (!m.name) return;
+      const j = t('juz', juzOf(p, h)), d = isDone(h, p), x = !d && excOf(h, p);
+      if (isSplit(m) && !d) {
+        [1, 2].forEach(k => { const ok = isHalf(h, p, k); if (!ok) left++; rows.push(`${p}. ${halfName(m, k)} — ${j} (${t(k === 1 ? 'half1' : 'half2')})${ok ? ' ✅' : ''}`); });
+        return;
+      }
+      if (!d) left++;
+      rows.push(`${p}. ${m.name} — ${j}${d ? ' ✅' : x && !x.ok ? ' — ' + t('remSubShort') : ''}`);
     });
     const head = dl <= 1 ? t('remLastMsg', h) : t('remMsg', h, dl, fmt(endOf(g, h)));
-    const txt = !left.length && !sub.length ? t('remNone') : [head, ...left, ...(sub.length ? ['', t('remSub'), ...sub] : []), '', t('remFoot'), location.origin + location.pathname].join('\n');
+    const txt = !left ? t('remNone') : [head, '', ...rows, '', t('remFoot'), location.origin + location.pathname].join('\n');
     S.listTxt = txt;
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('remT'))}</h3><textarea class="inp" readonly style="min-height:280px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>`);
   },
