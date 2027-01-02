@@ -54,6 +54,8 @@ ru: {
   err: 'Что-то пошло не так. Попробуй ещё раз.', errLogin: 'Неверный email или пароль', errExists: 'Этот email уже зарегистрирован',
   errWeak: 'Пароль — минимум 6 символов', errEmail: 'Проверь email', errName: 'Напиши имя', errUrl: 'Ссылка должна начинаться с https://',
   loading: 'Загрузка…',
+  regAll: 'Все', regYes: 'Вошли', regNo: 'Ещё не вошли', regHalf: 'вошла одна из двух', regOf: 'вошли {0} из {1}',
+  regCopy: 'Напоминание тем, кто не вошёл', regMsg: 'Ассаламу алейкум! Ещё не вошли в приложение «Хатм» ({0}):', regFoot: 'Пожалуйста, войдите по ссылке, найдите своё имя и нажмите «Это я» 🤍', regNone: 'Все вошли — машаллах!',
   manyHint: 'Если у тебя в этой группе несколько джузов — нажми «Это я» только один раз: все места с твоим именем привяжутся сами.',
   gateT: 'Включи напоминания', gateS: 'Чтобы не пропустить свой джуз, приложение напомнит за 3 дня до конца хатма, в последний день и если джуз не отмечен. Нажми кнопку и выбери «Разрешить».',
   gateBtn: 'Включить уведомления', gateIosT: 'Сначала добавь «Хатм» на главный экран', gateIos: 'На iPhone уведомления работают только из приложения на главном экране:\n1. Нажми «Поделиться» внизу Safari\n2. Выбери «На экран „Домой“»\n3. Открой «Хатм» с новой иконки — там включишь уведомления.',
@@ -130,6 +132,8 @@ ky: {
   err: 'Бир нерсе туура эмес болду. Кайра аракет кыл.', errLogin: 'Email же сырсөз туура эмес', errExists: 'Бул email катталган',
   errWeak: 'Сырсөз — кеминде 6 белги', errEmail: 'Email\'ди текшер', errName: 'Атыңды жаз', errUrl: 'Шилтеме https:// менен башталышы керек',
   loading: 'Жүктөлүүдө…',
+  regAll: 'Баары', regYes: 'Кирди', regNo: 'Кире элек', regHalf: 'экөөнүн бирөө кирди', regOf: '{1} ичинен {0} кирди',
+  regCopy: 'Кире электерге эскертүү', regMsg: 'Ассалому алейкум! «Хатм» тиркемесине азырынча кире электер ({0}):', regFoot: 'Сураныч, шилтеме аркылуу кирип, атыңызды таап, «Бул мен» дегенди басыңыз 🤍', regNone: 'Баары кирди — машаллах!',
   manyHint: 'Бул топто бир нече параң болсо — «Бул мен» дегенди бир эле жолу бас: атың жазылган бардык орундар өзү байланат.',
   gateT: 'Эскертмелерди күйгүзүү', gateS: 'Параңды өткөрүп жибербеш үчүн тиркеме хатм бүтөөрүнө 3 күн калганда, акыркы күнү жана пара белгиленбесе эскертет. Баскычты басып, «Уруксат берүү» дегенди танда.',
   gateBtn: 'Билдирмелерди күйгүзүү', gateIosT: 'Адегенде «Хатм»ды башкы экранга кош', gateIos: 'iPhone\'до билдирмелер башкы экрандагы тиркемеден гана иштейт:\n1. Safari\'дин ылдыйкы «Бөлүшүү» баскычын бас\n2. «Башкы экранга» дегенди танда\n3. «Хатм»ды жаңы иконкадан ач — ошол жерден билдирмелерди күйгүзөсүң.',
@@ -313,6 +317,8 @@ const isSplit = m => !!m && /,/.test(m.name || '');
 const halfName = (m, k) => (String(m.name).split(',')[k - 1] || '').trim();
 const excOf = (h, p) => S.exc.get(`h${h}_p${p}`);
 const cntDone = (g, h) => g.members.reduce((n, m, i) => n + (m.name && isDone(h, i + 1) ? 1 : 0), 0);
+const regState = m => !m.name ? 'free' : isSplit(m) ? (m.uid && m.uid2 ? 'yes' : m.uid || m.uid2 ? 'half' : 'no') : (m.uid ? 'yes' : 'no');
+const regCount = g => { let y = 0, n = 0; g.members.forEach(m => { const r = regState(m); if (r === 'yes') y++; else if (r === 'no' || r === 'half') n++; }); return { y, n }; };
 const cntNamed = g => g.members.filter(m => m.name).length;
 const REASONS = { haid: 'rHaid', ill: 'rIll', other: 'rOther' };
 
@@ -550,7 +556,7 @@ function vStats(g) {
 function vAdmin(g) {
   const h = curH(g);
   const reqs = S.reqs.length ? `<div class="list">${S.reqs.map(r => `<div class="li" style="flex-wrap:wrap"><span class="nm"><b>${esc(r.name)}</b><small>${r.p ? esc(t('saysIs', (r.ps && r.ps.length ? r.ps : [r.p]).join(', ')) + ' · ' + (g.members[r.p - 1]?.name || '') + (r.half ? ' · ' + t(r.half === 1 ? 'half1' : 'half2') : '')) : esc(t('newbie'))}${r.email ? ' · ' + esc(r.email) : ''}</small></span><span style="display:flex;gap:6px"><button class="btn" style="width:auto;padding:8px 14px;font-size:14px" data-act="appr" data-u="${esc(r.uid)}">${esc(t('approve'))}</button><button class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px" data-act="decl" data-u="${esc(r.uid)}">✕</button></span></div>`).join('')}</div>` : '';
-  const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${cntNamed(x)}/30</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
+  const dev = isDev() ? `<h3 class="muted small" style="margin:16px 4px 8px">${esc(t('allGroups'))}</h3><div class="list">${S.groups.map(x => `<button class="li" data-act="pickg" data-g="${esc(x.id)}"><span class="nm"><b>${esc(x.name)}</b><small>${esc(t('regOf', regCount(x).y, cntNamed(x)))}</small></span>${x.id === g.id ? `<span class="tag a">✓</span>` : ''}</button>`).join('')}<button class="li" data-act="newg"><span class="nm"><b style="color:var(--acc)">＋ ${esc(t('newGroup'))}</b></span></button></div>` : '';
   return sky('small', `<h2>${esc(t('tAdmin'))}</h2><button class="pill" data-act="settings" style="color:#fff">${esc(t('hatmN', h))} ✎</button>`) + `<div class="wrap cols">
     ${reqs ? `<h3 class="muted small" style="margin:4px 4px 8px">${esc(t('reqs'))} · ${S.reqs.length}</h3>${reqs}` : ''}
     <div class="card${daysLeft(g) <= 3 ? ' remind' : ''}"><h3>${esc(t('remT'))}</h3><p class="muted small" style="margin:-4px 0 10px">${esc(t('remS'))}</p><button class="btn" data-act="remlist">${esc(t('remT'))}</button></div>
@@ -558,7 +564,8 @@ function vAdmin(g) {
       <button class="btn" data-act="list" data-w="cur">${esc(t('copyCur'))}</button>
       <button class="btn ghost" data-act="list" data-w="next">${esc(t('copyNext'))}</button></div>
     <h3 class="muted small" style="margin:16px 4px 8px">${esc(t('members'))}</h3>
-    <div class="list">${g.members.map((m, i) => `<button class="li" data-act="mem" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name || '—')}${m.uid && g.admins.includes(m.uid) ? ` <span class="tag a">${esc(t('admin'))}</span>` : ''}</b><small>${m.name ? esc(m.uid ? t('inApp') : t('notInApp')) : esc(t('free'))}</small></span><span class="muted">›</span></button>`).join('')}</div>
+    ${(() => { const rc = regCount(g), f = S.regF || 'all'; return `<div class="seg"><button data-act="regf" data-v="all" class="${f === 'all' ? 'on' : ''}">${esc(t('regAll'))}</button><button data-act="regf" data-v="yes" class="${f === 'yes' ? 'on' : ''}">${esc(t('regYes'))} · ${rc.y}</button><button data-act="regf" data-v="no" class="${f === 'no' ? 'on' : ''}">${esc(t('regNo'))} · ${rc.n}</button></div>${f === 'no' && rc.n ? `<button class="btn ghost" style="margin-bottom:10px" data-act="reglist">${esc(t('regCopy'))}</button>` : ''}`; })()}
+    <div class="list">${g.members.map((m, i) => { const r = regState(m), f = S.regF || 'all'; if (f === 'yes' && r !== 'yes') return ''; if (f === 'no' && !(r === 'no' || r === 'half')) return ''; return `<button class="li" data-act="mem" data-p="${i + 1}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(m.name || '—')}${m.uid && g.admins.includes(m.uid) ? ` <span class="tag a">${esc(t('admin'))}</span>` : ''}</b><small>${!m.name ? esc(t('free')) : r === 'half' ? esc(t('regHalf')) : esc(r === 'yes' ? t('inApp') : t('notInApp'))}</small></span>${r === 'yes' ? '<span class="st ok" style="width:22px;height:22px">' + CK + '</span>' : ''}<span class="muted">›</span></button>`; }).join('')}</div>
     <button class="btn ghost" data-act="bulk">${esc(t('bulk'))}</button>
     <button class="btn line" style="margin-top:8px" data-act="settings">${esc(t('settings'))}</button>
     ${dev}
@@ -692,6 +699,14 @@ const A = {
     const g = curGroup(), cur = el.dataset.w === 'cur', h = curH(g) + (cur ? 0 : 1), txt = listText(g, h, cur);
     S.listTxt = txt;
     sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t(cur ? 'copyCur' : 'copyNext'))}</h3><textarea class="inp" readonly style="min-height:260px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendWa'))}</span>›</a>`);
+  },
+  regf(el) { S.regF = el.dataset.v; render(); },
+  reglist() {
+    const g = curGroup(), rows = [];
+    g.members.forEach((m, i) => { const r = regState(m); if (r === 'no') rows.push(`${i + 1}. ${m.name}`); else if (r === 'half') [1, 2].forEach(k => { if (!(k === 1 ? m.uid : m.uid2)) rows.push(`${i + 1}. ${halfName(m, k)}`); }); });
+    const txt = rows.length ? [t('regMsg', g.name), ...rows, '', t('regFoot'), location.origin + location.pathname].join('\n') : t('regNone');
+    S.listTxt = txt;
+    sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('regCopy'))}</h3><textarea class="inp" readonly style="min-height:280px;font-size:14px;margin:10px 0">${esc(txt)}</textarea><button class="btn" data-act="cplist">${esc(t('copy'))}</button><a class="btn wa" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA}<span>${esc(t('sendGroup'))}</span>›</a>`);
   },
   remlist() {
     const g = curGroup(), h = curH(g), dl = daysLeft(g);
