@@ -36,7 +36,7 @@ ru: {
   groupProg: 'Прочитано в группе', left: 'Осталось прочитать: {0}', allDone: 'Все 30 джузов прочитаны — хатм завершён!',
   next: 'Следующий джуз', from: 'с {0}', waGroup: 'Чат группы в WhatsApp', note: 'Объявление',
   tHome: 'Главная', tGroup: 'Группа', tStats: 'Итоги', tAdmin: 'Управление',
-  all: 'Все', notYet: 'Не прочитали', you: 'ты', needSub: 'нужна замена', tapHint: 'Нажми на имя, чтобы поставить или снять отметку.',
+  all: 'Все', notYet: 'Не прочитали', you: 'ты', needSub: 'нужна замена', tapHint: 'Нажми на имя — откроются все её джузы: можно отметить прочитанные, в том числе наперёд.',
   current: 'текущий', nobodyLeft: 'Все прочитали!',
   myRes: 'Мои итоги за {0}', juzRead: 'джузов прочитано', hatmsWith: 'хатмов со мной', grpRes: 'Группа за {0}',
   hatmsDone: 'хатмов завершено', totalJuz: 'джузов прочитано', byHatm: 'По хатмам', noData: 'За этот год данных нет.',
@@ -114,7 +114,7 @@ ky: {
   groupProg: 'Топто окулду', left: 'Окула элек: {0}', allDone: '30 пара тең окулду — хатм бүттү!',
   next: 'Кийинки параң', from: '{0} баштап', waGroup: 'Топтун WhatsApp чаты', note: 'Кулактандыруу',
   tHome: 'Башкы', tGroup: 'Топ', tStats: 'Жыйынтык', tAdmin: 'Башкаруу',
-  all: 'Баары', notYet: 'Окуй электер', you: 'сен', needSub: 'алмаштыруу керек', tapHint: 'Белги коюу же алуу үчүн атты бас.',
+  all: 'Баары', notYet: 'Окуй электер', you: 'сен', needSub: 'алмаштыруу керек', tapHint: 'Атты бассаң — анын бардык паралары ачылат: окулгандарын, алдын ала окугандарын да белгилесе болот.',
   current: 'учурдагы', nobodyLeft: 'Баары окуп бүттү!',
   myRes: '{0}-жылдагы жыйынтыгым', juzRead: 'пара окулду', hatmsWith: 'хатмга катыштым', grpRes: 'Топ: {0}-жыл',
   hatmsDone: 'хатм бүттү', totalJuz: 'пара окулду', byHatm: 'Хатмдар боюнча', noData: 'Бул жылга маалымат жок.',
@@ -689,7 +689,21 @@ const A = {
   script(el) { S.actP = pOf(el); const g = curGroup(), x = excOf(curH(g), S.actP); showScript(x?.reason || 'other'); },
   cpscript() { copyText(S.scriptTxt || ''); },
   async unexc(el) { const g = curGroup(); try { await S.be.setExcuse(g.id, curH(g), pOf(el), S.user.uid, null); } catch (e) { fail(e); } },
-  async tog(el) { const g = curGroup(), p = +el.dataset.p, h = +el.dataset.h; try { await S.be.setMark(g.id, h, p, !isDone(h, p), g.members[p - 1].uid); } catch (e) { fail(e); } },
+  tog(el) { S.memP = +el.dataset.p; memSheet(); },
+  async memtog(el) {
+    const g = curGroup(), p = S.memP, h = +el.dataset.h, hf = +el.dataset.half || 0, m = g.members[p - 1];
+    const on = hf ? S.marks.has(`h${h}_p${p}_${hf}`) || S.marks.has(`h${h}_p${p}`) : isDone(h, p);
+    try {
+      if (hf) {
+        if (on && S.marks.has(`h${h}_p${p}`)) { await S.be.setMark(g.id, h, p, false); await S.be.setMark(g.id, h, p, true, (hf === 1 ? m.uid2 : m.uid) || null, hf === 1 ? 2 : 1); }
+        else await S.be.setMark(g.id, h, p, !on, (hf === 1 ? m.uid : m.uid2) || null, hf);
+      } else {
+        await S.be.setMark(g.id, h, p, !on, m.uid || null);
+        if (on) { await S.be.setMark(g.id, h, p, false, null, 1); await S.be.setMark(g.id, h, p, false, null, 2); }
+      }
+    } catch (e) { fail(e); }
+    setTimeout(memSheet, 120);
+  },
   hprev() { const g = curGroup(); S.viewH = (S.viewH ?? curH(g)) - 1; render(); },
   hnext() { const g = curGroup(); S.viewH = Math.min(curH(g) + 4, (S.viewH ?? curH(g)) + 1); render(); },
   flt(el) { S.onlyLeft = el.dataset.v === '1'; render(); },
@@ -779,6 +793,20 @@ const A = {
   newg() { S.editing = true; sheet(`<button class="x" data-act="close">✕</button><h3>${esc(t('newGroup'))}</h3><form class="form" id="newgf" style="margin-top:10px"><input class="inp" name="name" maxlength="60" required placeholder="${esc(t('gName'))}"><label class="f">${esc(t('gH'))}</label><input class="inp" name="h" type="number" min="1" max="9999" value="1"><button class="btn" type="submit">${esc(t('create'))}</button></form>`); },
   async delg(el) { const g = curGroup(); if (!el.dataset.ok) { el.dataset.ok = 1; el.textContent = t('delQ', g.name); return; } sclose(); await S.be.deleteGroup(g.id).catch(fail); }
 };
+function memSheet() {
+  const g = curGroup(), p = S.memP, m = g?.members[p - 1]; if (!m) return;
+  const ch = curH(g), split = isSplit(m);
+  const rows = [];
+  for (let h = ch - 2; h <= ch + 8; h++) {
+    if (h < 1) continue;
+    const d = isDone(h, p), x = !d && excOf(h, p);
+    const btn = (hf, lbl) => { const on = hf ? isHalf(h, p, hf) : d; return `<button class="abtn${on ? ' on' : ''}" data-act="memtog" data-h="${h}" data-half="${hf}">${on ? CK : ''}${esc(lbl)}</button>`; };
+    rows.push(`<div class="arow${h === ch ? ' cur' : ''}"><span class="chip">${juzOf(p, h)}</span><div style="flex:1"><b>${esc(t('hatmN', h))}${h === ch ? ` <span class="tag a">${esc(t('current'))}</span>` : ''}</b><div class="muted small">${esc(fmt(startOf(g, h)))} — ${esc(fmt(endOf(g, h)))}${x ? ' · ' + esc(t(REASONS[x.reason] || 'rOther')) : ''}</div></div>${split ? `<div style="display:flex;flex-direction:column;gap:4px">${btn(1, '1')}${btn(2, '2')}</div>` : btn(0, d ? t('marked') : t('mark'))}</div>`);
+  }
+  const keep = $('#sheet .sh')?.scrollTop || 0;
+  sheet(`<button class="x" data-act="close">✕</button><h3>№${p} · ${esc(m.name)}</h3><p class="muted small" style="margin:0 0 8px">${esc(regState(m) === 'yes' ? t('inApp') : t('notInApp'))}</p><div class="card" style="padding:6px 14px">${rows.join('')}</div>`);
+  const sh = $('#sheet .sh'); if (sh) sh.scrollTop = keep;
+}
 async function exSave(ok) {
   const g = curGroup(), h = curH(g), p = S.actP || myPos(g), r = S.exf?.r || 'other', extra = {};
   if (S.exf?.end) extra.end = S.exf.end;
